@@ -24,6 +24,8 @@ import {
   setDoc,
   updateDoc,
   deleteDoc,
+  addDoc,
+  serverTimestamp,
   query,
   orderBy,
 } from 'firebase/firestore';
@@ -65,6 +67,16 @@ export default function AdminPanel() {
   const [inviteCode, setInviteCode] = useState(null);
   const [codeLoading, setCodeLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  // ── Create alert state ─────────────────────────────────────────────────────
+  const [alertDisease, setAlertDisease] = useState('');
+  const [alertLocation, setAlertLocation] = useState('');
+  const [alertSeverity, setAlertSeverity] = useState('High');
+  const [alertCases, setAlertCases] = useState('');
+  const [alertDescription, setAlertDescription] = useState('');
+  const [alertLoading, setAlertLoading] = useState(false);
+  const [alertSuccess, setAlertSuccess] = useState('');
+  const [alertError, setAlertError] = useState('');
 
   // ── Helpers ────────────────────────────────────────────────────────────────
   const getInitials = (email) => {
@@ -182,6 +194,57 @@ export default function AdminPanel() {
       navigator.clipboard.writeText(inviteCode);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
+    }
+  };
+
+  // ── Actions: create alert ──────────────────────────────────────────────────
+  const handleCreateAlert = async (e) => {
+    e.preventDefault();
+    setAlertSuccess('');
+    setAlertError('');
+
+    if (
+      !alertDisease.trim() ||
+      !alertLocation.trim() ||
+      !alertSeverity ||
+      !alertCases.toString().trim() ||
+      !alertDescription.trim()
+    ) {
+      setAlertError('Please fill in all required fields.');
+      return;
+    }
+
+    try {
+      setAlertLoading(true);
+      const formattedDate = new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+      });
+
+      await addDoc(collection(db, 'alerts'), {
+        disease: alertDisease.trim(),
+        location: alertLocation.trim(),
+        severity: alertSeverity,
+        cases: alertCases.toString().trim(),
+        description: alertDescription.trim(),
+        status: 'active',
+        date: formattedDate,
+        createdBy: currentUser?.uid || '',
+        createdAt: serverTimestamp(),
+      });
+
+      setAlertSuccess('Alert created and published successfully.');
+      setAlertDisease('');
+      setAlertLocation('');
+      setAlertSeverity('High');
+      setAlertCases('');
+      setAlertDescription('');
+    } catch (err) {
+      console.error('Error creating alert:', err);
+      setAlertError('Failed to create alert. Please try again.');
+    } finally {
+      setAlertLoading(false);
     }
   };
 
@@ -938,6 +1001,117 @@ export default function AdminPanel() {
                     </button>
                   )}
                 </div>
+              </div>
+
+              {/* Create alert card */}
+              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                <h2 className="text-lg font-bold text-gray-900">Create alert</h2>
+                <p className="text-sm text-gray-500 mt-1 mb-4">
+                  Publish a new public health outbreak alert to the Alerts page.
+                </p>
+
+                {alertSuccess && (
+                  <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
+                    {alertSuccess}
+                  </div>
+                )}
+
+                {alertError && (
+                  <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    {alertError}
+                  </div>
+                )}
+
+                <form onSubmit={handleCreateAlert} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-disease">
+                        Disease
+                      </label>
+                      <input
+                        id="alert-disease"
+                        type="text"
+                        required
+                        value={alertDisease}
+                        onChange={(e) => setAlertDisease(e.target.value)}
+                        placeholder="e.g. Cholera"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-location">
+                        Location
+                      </label>
+                      <input
+                        id="alert-location"
+                        type="text"
+                        required
+                        value={alertLocation}
+                        onChange={(e) => setAlertLocation(e.target.value)}
+                        placeholder="e.g. Lagos State"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-severity">
+                        Severity
+                      </label>
+                      <select
+                        id="alert-severity"
+                        required
+                        value={alertSeverity}
+                        onChange={(e) => setAlertSeverity(e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm bg-white"
+                      >
+                        <option value="High">High</option>
+                        <option value="Moderate">Moderate</option>
+                        <option value="Low">Low</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-cases">
+                        Number of cases
+                      </label>
+                      <input
+                        id="alert-cases"
+                        type="number"
+                        min="1"
+                        required
+                        value={alertCases}
+                        onChange={(e) => setAlertCases(e.target.value)}
+                        placeholder="e.g. 48"
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-description">
+                      Description
+                    </label>
+                    <textarea
+                      id="alert-description"
+                      rows="3"
+                      required
+                      value={alertDescription}
+                      onChange={(e) => setAlertDescription(e.target.value)}
+                      placeholder="Describe the outbreak and recommended precautions..."
+                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm resize-y"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={alertLoading}
+                    className="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer flex items-center gap-2"
+                  >
+                    {alertLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>{alertLoading ? 'Creating alert…' : 'Create alert'}</span>
+                  </button>
+                </form>
               </div>
 
               {/* System info card */}

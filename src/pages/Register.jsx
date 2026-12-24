@@ -2,8 +2,6 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { Eye, EyeOff } from 'lucide-react';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../firebase';
 
 function Register() {
   const [name, setName] = useState("");
@@ -46,21 +44,7 @@ function Register() {
       setError("");
       setLoading(true);
 
-      if (role === "health_worker") {
-        const inviteDocRef = doc(db, "settings", "invite_code");
-        const inviteDocSnap = await getDoc(inviteDocRef);
-
-        if (!inviteDocSnap.exists()) {
-          throw new Error("Invite code system not configured. Contact admin.");
-        }
-
-        const validCode = inviteDocSnap.data().code;
-        if (inviteCode !== validCode) {
-          throw new Error("Invalid invite code. Please contact your administrator.");
-        }
-      }
-
-      await register(email, password, name, role);
+      await register(email, password, name, role, inviteCode);
       setName('');
       setEmail('');
       setPassword('');

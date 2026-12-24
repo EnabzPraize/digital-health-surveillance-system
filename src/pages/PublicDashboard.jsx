@@ -1,12 +1,50 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
 import { LayoutDashboard, Map, Bell, Heart, Phone, LogOut } from 'lucide-react';
+import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
+import DashboardLayout from '../layouts/DashboardLayout';
 
 export default function PublicDashboard() {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [activeOutbreaks, setActiveOutbreaks] = useState(0);
+  const [casesInActiveAlerts, setCasesInActiveAlerts] = useState(0);
+  const [locationsAffected, setLocationsAffected] = useState(0);
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setStatsLoading(true);
+        const alertsSnap = await getDocs(collection(db, 'alerts'));
+        const activeAlerts = alertsSnap.docs
+          .map((doc) => doc.data())
+          .filter((alert) => (alert.status || '').toLowerCase() === 'active');
+
+        setActiveOutbreaks(activeAlerts.length);
+        setCasesInActiveAlerts(
+          activeAlerts.reduce((sum, alert) => sum + (Number(alert.cases) || 0), 0)
+        );
+
+        const distinctLocations = new Set(
+          activeAlerts
+            .map((alert) => alert.location)
+            .filter((loc) => typeof loc === 'string' && loc.trim() !== '')
+        );
+        setLocationsAffected(distinctLocations.size);
+      } catch (error) {
+        console.error('Failed to fetch public dashboard stats:', error);
+      } finally {
+        setStatsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -21,8 +59,8 @@ export default function PublicDashboard() {
     { label: 'Overview', icon: LayoutDashboard, path: '/public-dashboard' },
     { label: 'Outbreak map', icon: Map, path: '/surveillance' },
     { label: 'Alerts', icon: Bell, path: '/alerts' },
-    { label: 'Health tips', icon: Heart, path: '/contact' },
-    { label: 'Emergency contacts', icon: Phone, path: '/contact' },
+    { label: 'Health tips', icon: Heart, path: '/health-tips' },
+    { label: 'Emergency contacts', icon: Phone, path: '/emergency-contacts' },
   ];
 
   const today = new Date().toLocaleDateString('en-US', {
@@ -38,59 +76,8 @@ export default function PublicDashboard() {
   };
 
   return (
-    <div className="flex flex-col md:flex-row h-screen bg-gray-50 font-sans overflow-hidden">
-      
-      {/* Sidebar */}
-      <aside className="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-gray-200 flex flex-col justify-between flex-shrink-0 md:h-screen z-10">
-        <div>
-          {/* Logo */}
-          <div className="h-16 flex items-center px-6 border-b border-gray-100">
-            <div className="w-3 h-3 rounded-full bg-green-600 mr-2"></div>
-            <span className="text-xl font-bold text-gray-800">HealthWatch</span>
-          </div>
-          
-          {/* Navigation */}
-          <nav className="p-4 space-y-1 flex flex-row overflow-x-auto md:flex-col md:overflow-visible">
-            {navLinks.map((link) => {
-              const Icon = link.icon;
-              const isActive = location.pathname === link.path;
-              return (
-                <Link
-                  key={link.label}
-                  to={link.path}
-                  className={`flex items-center flex-shrink-0 px-4 py-3 font-medium transition-colors mr-2 md:mr-0 ${
-                    isActive 
-                      ? 'text-green-700 bg-green-50 border-b-4 md:border-b-0 md:border-l-4 border-green-600 md:rounded-r-lg' 
-                      : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 md:rounded-lg border-b-4 md:border-b-0 md:border-l-4 border-transparent'
-                  }`}
-                >
-                  <Icon className="w-5 h-5 mr-2 md:mr-3" />
-                  <span className="hidden sm:inline">{link.label}</span>
-                </Link>
-              );
-            })}
-            
-            {/* Mobile Logout (visible only on small screens in nav area) */}
-            <button 
-              onClick={handleLogout}
-              className="md:hidden flex items-center flex-shrink-0 px-4 py-3 text-red-600 hover:bg-red-50 rounded-lg font-medium transition-colors ml-auto border-b-4 border-transparent cursor-pointer"
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
-          </nav>
-        </div>
-        
-        {/* Desktop Logout */}
-        <div className="p-4 border-t border-gray-100 hidden md:block">
-          <button 
-            onClick={handleLogout}
-            className="flex items-center w-full px-4 py-3 text-gray-600 hover:bg-red-50 hover:text-red-700 rounded-lg font-medium transition-colors"
-          >
-            <LogOut className="w-5 h-5 mr-3" />
-            Log out
-          </button>
-        </div>
-      </aside>
+        <DashboardLayout activePath="/public-dashboard">
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto p-4 md:p-8">
@@ -102,12 +89,14 @@ export default function PublicDashboard() {
               <h1 className="text-xl md:text-2xl font-bold text-gray-900">Public health overview</h1>
               <p className="text-sm text-gray-500 mt-1">{today}</p>
             </div>
-            <div className="flex items-center space-x-3 bg-white px-3 py-2 md:px-4 md:py-2 rounded-full border border-gray-100 shadow-sm">
-              <span className="text-sm font-medium text-gray-700 hidden sm:block">
-                {currentUser?.email || 'Public User'}
-              </span>
-              <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-green-600 flex items-center justify-center text-white font-bold text-sm md:text-base">
-                {getInitials(currentUser?.email)}
+           
+              <div className="flex items-center space-x-3 bg-white px-3 py-2 md:px-4 md:py-2 rounded-full border border-gray-100 shadow-sm">
+                <span className="text-sm font-medium text-gray-700 hidden sm:block">
+                  {currentUser?.email || 'Public User'}
+                </span>
+                <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-green-600 flex items-center justify-center text-white font-bold text-sm md:text-base">
+                  {getInitials(currentUser?.email)}
+  
               </div>
             </div>
           </header>
@@ -124,15 +113,21 @@ export default function PublicDashboard() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
             <div className="bg-white rounded-xl p-5 md:p-6 border border-gray-100 shadow-sm">
               <h3 className="text-gray-500 text-sm font-medium mb-1">Active outbreaks</h3>
-              <p className="text-3xl font-bold text-green-600">4</p>
+              <p className="text-3xl font-bold text-green-600">
+                {statsLoading ? '...' : activeOutbreaks}
+              </p>
             </div>
             <div className="bg-white rounded-xl p-5 md:p-6 border border-gray-100 shadow-sm">
-              <h3 className="text-gray-500 text-sm font-medium mb-1">Total cases logged</h3>
-              <p className="text-3xl font-bold text-green-600">12,480</p>
+              <h3 className="text-gray-500 text-sm font-medium mb-1">Cases in active alerts</h3>
+              <p className="text-3xl font-bold text-green-600">
+                {statsLoading ? '...' : casesInActiveAlerts.toLocaleString()}
+              </p>
             </div>
             <div className="bg-white rounded-xl p-5 md:p-6 border border-gray-100 shadow-sm">
-              <h3 className="text-gray-500 text-sm font-medium mb-1">States monitored</h3>
-              <p className="text-3xl font-bold text-green-600">36</p>
+              <h3 className="text-gray-500 text-sm font-medium mb-1">Locations affected</h3>
+              <p className="text-3xl font-bold text-green-600">
+                {statsLoading ? '...' : locationsAffected}
+              </p>
             </div>
           </div>
 
@@ -226,9 +221,7 @@ export default function PublicDashboard() {
               <div className="space-y-3">
                 {[
                   { name: "NCDC hotline", number: "0800-970000-10" },
-                  { name: "Emergency services", number: "112" },
-                  { name: "Lagos State health", number: "08023169485" },
-                  { name: "WHO Nigeria office", number: "+234 9 461 4920" }
+                  { name: "Emergency services", number: "112" }
                 ].map((contact, idx) => (
                   <div key={idx} className="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center mr-3.5 flex-shrink-0 border border-green-200">
@@ -250,5 +243,8 @@ export default function PublicDashboard() {
         </div>
       </main>
     </div>
-  );
-}
+    {/* </div> */}
+    </DashboardLayout>
+    
+              );
+};

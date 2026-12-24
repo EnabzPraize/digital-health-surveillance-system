@@ -1,97 +1,83 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import DashboardLayout from '../layouts/DashboardLayout';
 
-const ALERTS_DATA = [
-  {
-    id: 1,
-    disease: 'Cholera',
-    location: 'Taraba State',
-    severity: 'High',
-    status: 'Active',
-    cases: '48 new cases',
-    date: 'May 12, 2026',
-    description: 'Unusual spike in cholera cases detected. Residents advised to avoid untreated water sources.'
-  },
-  {
-    id: 2,
-    disease: 'Malaria',
-    location: 'Nationwide',
-    severity: 'Moderate',
-    status: 'Active',
-    cases: '312 new cases',
-    date: 'May 10, 2026',
-    description: 'Seasonal malaria spike detected across multiple states. Use insecticide-treated nets.'
-  },
-  {
-    id: 3,
-    disease: 'Typhoid',
-    location: 'Lagos State',
-    severity: 'Moderate',
-    status: 'Active',
-    cases: '27 new cases',
-    date: 'May 9, 2026',
-    description: 'Rising typhoid cases in Lagos. Avoid contaminated food and water sources.'
-  },
-  {
-    id: 4,
-    disease: 'Meningitis',
-    location: 'Kebbi State',
-    severity: 'High',
-    status: 'Active',
-    cases: '15 new cases',
-    date: 'May 8, 2026',
-    description: 'Meningitis outbreak confirmed in Kebbi State. Vaccination campaign underway.'
-  },
-  {
-    id: 5,
-    disease: 'Measles',
-    location: 'Kano State',
-    severity: 'Moderate',
-    status: 'Resolved',
-    cases: '61 total cases',
-    date: 'April 28, 2026',
-    description: 'Measles outbreak contained following emergency vaccination. Situation now resolved.'
-  },
-  {
-    id: 6,
-    disease: 'COVID-19',
-    location: 'Nationwide',
-    severity: 'Low',
-    status: 'Resolved',
-    cases: '89 total cases',
-    date: 'April 20, 2026',
-    description: 'Minor COVID-19 uptick has been contained. Continue standard precautions.'
-  },
-  {
-    id: 7,
-    disease: 'Monkeypox',
-    location: 'Rivers State',
-    severity: 'High',
-    status: 'Active',
-    cases: '9 new cases',
-    date: 'May 11, 2026',
-    description: 'Monkeypox cases confirmed in Rivers State. Contact tracing in progress.'
-  }
-];
-
 const Alerts = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, userRole } = useAuth();
+  const [alerts, setAlerts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [resolvingId, setResolvingId] = useState(null);
   const [filter, setFilter] = useState('All');
+
+  useEffect(() => {
+    const fetchAlerts = async () => {
+      try {
+        setLoading(true);
+        setError('');
+        const snapshot = await getDocs(collection(db, 'alerts'));
+        const fetched = snapshot.docs
+          .map((d) => ({ id: d.id, ...d.data() }))
+          .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0));
+        setAlerts(fetched);
+      } catch (err) {
+        console.error('Error fetching alerts:', err);
+        setError('Failed to load alerts. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchAlerts();
+  }, []);
+
+  const handleMarkResolved = async (alertId) => {
+    try {
+      setResolvingId(alertId);
+      await updateDoc(doc(db, 'alerts', alertId), { status: 'resolved' });
+      setAlerts((prev) =>
+        prev.map((a) => (a.id === alertId ? { ...a, status: 'resolved' } : a))
+      );
+    } catch (err) {
+      console.error('Error resolving alert:', err);
+      setError('Failed to update alert status. Please try again.');
+    } finally {
+      setResolvingId(null);
+    }
+  };
 
   const getInitials = (email) => {
     if (!email) return 'HW';
     return email.substring(0, 2).toUpperCase();
   };
 
+  const activeAlertsCount = alerts.filter(
+    (a) => (a.status || '').toLowerCase() === 'active'
+  ).length;
+
+  const statesAffectedCount = new Set(
+    alerts
+      .filter((a) => (a.status || '').toLowerCase() === 'active')
+      .map((a) => a.location)
+      .filter(Boolean)
+  ).size;
+
+  const resolvedCount = alerts.filter(
+    (a) => (a.status || '').toLowerCase() === 'resolved'
+  ).length;
+
   // Filter functionality
-  const filteredAlerts = ALERTS_DATA.filter((alert) => {
+  const filteredAlerts = alerts.filter((alert) => {
+    const status = (alert.status || '').toLowerCase();
+    const severity = (alert.severity || '').toLowerCase();
     if (filter === 'All') return true;
-    if (filter === 'Active') return alert.status === 'Active';
-    if (filter === 'Resolved') return alert.status === 'Resolved';
-    if (filter === 'High Risk') return alert.severity === 'High';
-    if (filter === 'Moderate') return alert.severity === 'Moderate';
-    if (filter === 'Low Risk') return alert.severity === 'Low';
+    if (filter === 'Active') return status === 'active';
+    if (filter === 'Resolved') return status === 'resolved';
+    if (filter === 'High Risk') return severity === 'high';
+    if (filter === 'Moderate') return severity === 'moderate';
+    if (filter === 'Low Risk') return severity === 'low';
     return true;
   });
 
@@ -116,19 +102,31 @@ const Alerts = () => {
             </div>
           </header>
 
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
           {/* 2. SUMMARY STATS ROW (3 cards) */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Active alerts</span>
-              <span className="text-3xl font-bold text-red-600 mt-2">4</span>
+              <span className="text-3xl font-bold text-red-600 mt-2">
+                {loading ? '...' : activeAlertsCount}
+              </span>
             </div>
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">States affected</span>
-              <span className="text-3xl font-bold text-amber-600 mt-2">9</span>
+              <span className="text-3xl font-bold text-amber-600 mt-2">
+                {loading ? '...' : statesAffectedCount}
+              </span>
             </div>
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Resolved this month</span>
-              <span className="text-3xl font-bold text-green-600 mt-2">12</span>
+              <span className="text-3xl font-bold text-green-600 mt-2">
+                {loading ? '...' : resolvedCount}
+              </span>
             </div>
           </div>
 
@@ -151,59 +149,84 @@ const Alerts = () => {
 
           {/* 4. ALERTS LIST */}
           <div className="space-y-4">
-            {filteredAlerts.length > 0 ? (
-              filteredAlerts.map((alert) => {
-                const borderClass = alert.severity === 'High' 
+            {loading ? (
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+                <p className="text-gray-500 font-medium">Loading alerts...</p>
+              </div>
+            ) : alerts.length === 0 ? (
+              <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-12 text-center">
+                <p className="text-gray-500 font-medium">No alerts yet</p>
+              </div>
+            ) : filteredAlerts.length > 0 ? (
+              filteredAlerts.map((alertItem) => {
+                const severityLower = (alertItem.severity || '').toLowerCase();
+                const statusLower = (alertItem.status || '').toLowerCase();
+                const isActive = statusLower === 'active';
+
+                const borderClass = severityLower === 'high' 
                   ? 'border-l-4 border-red-500' 
-                  : alert.severity === 'Moderate' 
+                  : severityLower === 'moderate' 
                   ? 'border-l-4 border-amber-500' 
                   : 'border-l-4 border-green-500';
 
-                const statusBadgeClass = alert.status === 'Active'
+                const statusBadgeClass = isActive
                   ? 'bg-red-50 text-red-700 border-red-100'
                   : 'bg-green-50 text-green-700 border-green-100';
 
-                const severityBadgeClass = alert.severity === 'High'
+                const severityBadgeClass = severityLower === 'high'
                   ? 'bg-red-100 text-red-800'
-                  : alert.severity === 'Moderate'
+                  : severityLower === 'moderate'
                   ? 'bg-amber-100 text-amber-800'
                   : 'bg-green-100 text-green-800';
 
+                const statusLabel = alertItem.status
+                  ? alertItem.status.charAt(0).toUpperCase() + alertItem.status.slice(1)
+                  : 'Active';
+
                 return (
                   <div 
-                    key={alert.id} 
+                    key={alertItem.id} 
                     className={`bg-white rounded-xl border border-gray-100 shadow-sm p-6 flex flex-col md:flex-row md:items-center justify-between gap-6 transition-all hover:shadow-md ${borderClass}`}
                   >
                     <div className="flex-1 space-y-3">
                       <div className="flex flex-wrap items-center gap-3">
-                        <h3 className="font-bold text-lg text-gray-900">{alert.disease}</h3>
+                        <h3 className="font-bold text-lg text-gray-900">{alertItem.disease}</h3>
                         <span className="text-gray-400 text-sm">•</span>
-                        <span className="text-gray-600 text-sm font-medium">{alert.location}</span>
+                        <span className="text-gray-600 text-sm font-medium">{alertItem.location}</span>
                         <span className="text-gray-300 text-sm">|</span>
-                        <span className="text-gray-500 text-xs">{alert.date}</span>
+                        <span className="text-gray-500 text-xs">{alertItem.date}</span>
                       </div>
 
-                      <p className="text-gray-600 text-sm leading-relaxed">{alert.description}</p>
+                      <p className="text-gray-600 text-sm leading-relaxed">{alertItem.description}</p>
                       
                       <div className="flex flex-wrap items-center gap-3 text-sm text-gray-500">
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${statusBadgeClass}`}>
-                          <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${alert.status === 'Active' ? 'bg-red-500' : 'bg-green-500'}`}></span>
-                          {alert.status}
+                          <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${isActive ? 'bg-red-500' : 'bg-green-500'}`}></span>
+                          {statusLabel}
                         </span>
 
                         <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${severityBadgeClass}`}>
-                          {alert.severity} Severity
+                          {alertItem.severity} Severity
                         </span>
 
                         <span className="text-gray-600 font-semibold bg-gray-100 px-2.5 py-0.5 rounded-md text-xs">
-                          {alert.cases}
+                          {typeof alertItem.cases === 'number' ? `${alertItem.cases} cases` : alertItem.cases}
                         </span>
                       </div>
                     </div>
 
-                    <div className="shrink-0 w-full md:w-auto">
+                    <div className="shrink-0 w-full md:w-auto flex flex-col sm:flex-row gap-2">
+                      {userRole === 'admin' && isActive && (
+                        <button
+                          onClick={() => handleMarkResolved(alertItem.id)}
+                          disabled={resolvingId === alertItem.id}
+                          className="w-full md:w-auto px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium transition-colors cursor-pointer text-center disabled:opacity-60 disabled:cursor-not-allowed"
+                        >
+                          {resolvingId === alertItem.id ? 'Updating...' : 'Mark resolved'}
+                        </button>
+                      )}
                       <button 
-                        onClick={() => alert(`Details for ${alert.disease} alert in ${alert.location}`)}
+                        onClick={() => window.alert(`Details for ${alertItem.disease} alert in ${alertItem.location}`)}
                         className="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer text-center"
                       >
                         View details

@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
+import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, 
@@ -10,11 +12,62 @@ import {
   User, 
   LogOut 
 } from 'lucide-react';
+import DashboardLayout from '../layouts/DashboardLayout';
 
 const HealthWorkerDashboard = () => {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+
+  const [cases, setCases] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchCases = async () => {
+      if (!currentUser?.uid) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError('');
+      try {
+        const q = query(
+          collection(db, 'cases'),
+          where('reportedBy', '==', currentUser.uid)
+        );
+        const snapshot = await getDocs(q);
+        const fetchedCases = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+        setCases(fetchedCases);
+      } catch (err) {
+        console.error('Error fetching cases:', err);
+        setError('Failed to load your reported cases. Please try again.');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchCases();
+  }, [currentUser?.uid]);
+
+  const totalCases = cases.length;
+  const pendingCases = cases.filter((c) => c.status === 'pending').length;
+  const verifiedCases = cases.filter((c) => c.status === 'verified').length;
+  const flaggedCases = cases.filter((c) => c.status === 'flagged').length;
+
+  const recentCases = [...cases]
+    .sort((a, b) => (b.createdAt?.toMillis?.() || 0) - (a.createdAt?.toMillis?.() || 0))
+    .slice(0, 4);
+
+  const statusBadgeStyles = {
+    pending: 'bg-amber-100 text-amber-800',
+    verified: 'bg-green-100 text-green-800',
+    flagged: 'bg-red-100 text-red-800',
+  };
 
   const handleLogout = async () => {
     try {
@@ -48,45 +101,8 @@ const HealthWorkerDashboard = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex shrink-0">
-        <div className="p-6 flex items-center gap-3 border-b border-gray-100">
-          <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-          <span className="font-bold text-xl text-gray-800">HealthWatch</span>
-        </div>
-        
-        <nav className="flex-1 py-6 px-3 flex flex-col gap-1 overflow-y-auto">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = location.pathname === link.path;
-            return (
-              <button
-                key={link.id}
-                onClick={() => navigate(link.path)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                  isActive 
-                    ? 'bg-green-50 text-green-700 border-l-4 border-green-600' 
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-4 border-transparent'
-                }`}
-              >
-                <Icon size={20} className={isActive ? 'text-green-600' : 'text-gray-400'} />
-                <span className="font-medium">{link.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full text-left text-gray-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors"
-          >
-            <LogOut size={20} />
-            <span className="font-medium">Logout</span>
-          </button>
-        </div>
-      </aside>
+        <DashboardLayout activePath="/health-worker-dashboard">
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
@@ -110,22 +126,44 @@ const HealthWorkerDashboard = () => {
           </header>
 
           {/* 2. STATS ROW */}
+          {error && (
+            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Cases I reported</span>
-              <span className="text-3xl font-bold text-green-600 mt-2">24</span>
+              {loading ? (
+                <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mt-3" aria-label="Loading" />
+              ) : (
+                <span className="text-3xl font-bold text-green-600 mt-2">{totalCases}</span>
+              )}
             </div>
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Pending review</span>
-              <span className="text-3xl font-bold text-green-600 mt-2">3</span>
+              {loading ? (
+                <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mt-3" aria-label="Loading" />
+              ) : (
+                <span className="text-3xl font-bold text-green-600 mt-2">{pendingCases}</span>
+              )}
             </div>
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Verified cases</span>
-              <span className="text-3xl font-bold text-green-600 mt-2">19</span>
+              {loading ? (
+                <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mt-3" aria-label="Loading" />
+              ) : (
+                <span className="text-3xl font-bold text-green-600 mt-2">{verifiedCases}</span>
+              )}
             </div>
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <span className="text-gray-500 text-sm font-medium">Flagged entries</span>
-              <span className="text-3xl font-bold text-green-600 mt-2">2</span>
+              {loading ? (
+                <div className="w-6 h-6 border-2 border-green-600 border-t-transparent rounded-full animate-spin mt-3" aria-label="Loading" />
+              ) : (
+                <span className="text-3xl font-bold text-green-600 mt-2">{flaggedCases}</span>
+              )}
             </div>
           </div>
 
@@ -155,46 +193,48 @@ const HealthWorkerDashboard = () => {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    <tr className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">Patient #1042</td>
-                      <td className="px-6 py-4 text-gray-600">Cholera</td>
-                      <td className="px-6 py-4 text-gray-600">May 12</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
-                          Pending
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">Patient #1041</td>
-                      <td className="px-6 py-4 text-gray-600">Malaria</td>
-                      <td className="px-6 py-4 text-gray-600">May 11</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          Verified
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">Patient #1040</td>
-                      <td className="px-6 py-4 text-gray-600">Typhoid</td>
-                      <td className="px-6 py-4 text-gray-600">May 11</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                          Verified
-                        </span>
-                      </td>
-                    </tr>
-                    <tr className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">Patient #1039</td>
-                      <td className="px-6 py-4 text-gray-600">COVID-19</td>
-                      <td className="px-6 py-4 text-gray-600">May 10</td>
-                      <td className="px-6 py-4">
-                        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                          Flagged
-                        </span>
-                      </td>
-                    </tr>
+                    {loading ? (
+                      <tr>
+                        <td colSpan={4} className="px-6 py-8 text-center text-gray-500 text-sm">
+                          Loading cases...
+                        </td>
+                      </tr>
+                    ) : recentCases.length === 0 ? (
+                      <tr>
+                        <td colSpan={4} className="px-6 py-8 text-center text-gray-500 text-sm">
+                          No cases reported yet
+                        </td>
+                      </tr>
+                    ) : (
+                      recentCases.map((item) => {
+                        const badgeClass =
+                          statusBadgeStyles[item.status] || 'bg-gray-100 text-gray-800';
+                        const statusLabel = item.status
+                          ? item.status.charAt(0).toUpperCase() + item.status.slice(1)
+                          : 'Unknown';
+
+                        return (
+                          <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                            <td className="px-6 py-4 font-medium text-gray-900">
+                              {item.patientId || '—'}
+                            </td>
+                            <td className="px-6 py-4 text-gray-600">
+                              {item.diseaseType || '—'}
+                            </td>
+                            <td className="px-6 py-4 text-gray-600">
+                              {item.dateReported || '—'}
+                            </td>
+                            <td className="px-6 py-4">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${badgeClass}`}
+                              >
+                                {statusLabel}
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -235,7 +275,11 @@ const HealthWorkerDashboard = () => {
                     </select>
                   </div>
                 </div>
-                <button className="mt-6 w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg transition-colors">
+                <button
+                  type="button"
+                  onClick={() => navigate('/data-entry')}
+                  className="mt-6 w-full bg-green-600 hover:bg-green-700 text-white font-medium py-2.5 rounded-lg transition-colors"
+                >
                   Submit report
                 </button>
               </div>
@@ -288,6 +332,7 @@ const HealthWorkerDashboard = () => {
         </div>
       </main>
     </div>
+    </DashboardLayout>
   );
 };
 

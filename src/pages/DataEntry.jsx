@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
+import DashboardLayout from '../layouts/DashboardLayout';
 
 const NIGERIAN_STATES = [
   'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue', 'Borno',
@@ -195,46 +196,8 @@ const DataEntry = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
-      {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex shrink-0">
-        <div className="p-6 flex items-center gap-3 border-b border-gray-100">
-          <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-          <span className="font-bold text-xl text-gray-800">HealthWatch</span>
-        </div>
-        
-        <nav className="flex-1 py-6 px-3 flex flex-col gap-1 overflow-y-auto">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            const isActive = link.id === 'report';
-            return (
-              <button
-                key={link.id}
-                onClick={() => handleNavClick(link.id)}
-                className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors ${
-                  isActive 
-                    ? 'bg-green-50 text-green-700 border-l-4 border-green-600' 
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-4 border-transparent'
-                }`}
-              >
-                <Icon size={20} className={isActive ? 'text-green-600' : 'text-gray-400'} />
-                <span className="font-medium">{link.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full text-left text-gray-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors"
-          >
-            <LogOut size={20} />
-            <span className="font-medium">Logout</span>
-          </button>
-        </div>
-      </aside>
-
+        <DashboardLayout activePath="/data-entry">
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto">
         <div className="p-8 max-w-7xl mx-auto space-y-8">
@@ -567,6 +530,7 @@ const DataEntry = () => {
         </div>
       </main>
     </div>
+    </DashboardLayout>
   );
 };
 

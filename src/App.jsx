@@ -18,6 +18,8 @@ import AdminDashboard from './pages/AdminDashboard'
 import UploadLabResults from './pages/UploadLabResults'
 import MyProfile from './pages/MyProfile'
 import MyCases from './pages/MyCases'
+import HealthTips from './pages/HealthTips'
+import EmergencyContacts from './pages/EmergencyContacts'
 
 
 function App() {
@@ -26,6 +28,7 @@ function App() {
       {/* Public Routes */}
       <Route path="/" element={<Home />} />
       <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       
@@ -79,14 +82,6 @@ function App() {
           </ProtectedRoute>
         } 
       />
-      <Route 
-        path="/contact" 
-        element={
-          <ProtectedRoute>
-            <Contact />
-          </ProtectedRoute>
-        } 
-      />
       <Route path="/public-dashboard"
        element={  
        <ProtectedRoute>
@@ -98,6 +93,8 @@ function App() {
        <Route path="/upload" element={<ProtectedRoute><UploadLabResults /></ProtectedRoute>} />
        <Route path="/profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
        <Route path="/my-cases" element={<ProtectedRoute><MyCases /></ProtectedRoute>} />
+       <Route path="/health-tips" element={<ProtectedRoute><HealthTips /></ProtectedRoute>} />
+       <Route path="/emergency-contacts" element={<ProtectedRoute><EmergencyContacts /></ProtectedRoute>} />
        
     </Routes>
   )

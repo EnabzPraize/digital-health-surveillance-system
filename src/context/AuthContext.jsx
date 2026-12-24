@@ -19,19 +19,41 @@ export function AuthProvider({ children }) {
   const [userRole, setUserRole] = useState(null)
   const [loading, setLoading] = useState(true)
 
-  async function register(email, password, name, role) {
+  async function register(email, password, name, role, inviteCode) {
     const result = await createUserWithEmailAndPassword(auth, email, password)
-    await setDoc(doc(db, 'users', result.user.uid), {
+    const userData = {
       name,
       email,
       role,
+      status: 'active',
       createdAt: new Date()
-    })
+    }
+    if (role === 'health_worker') {
+      userData.inviteCode = (inviteCode || '').trim().toUpperCase()
+    }
+
+    try {
+      await setDoc(doc(db, 'users', result.user.uid), userData)
+    } catch (error) {
+      if (error.code === 'permission-denied') {
+        await result.user.delete()
+        throw new Error('Invalid invite code. Please contact your administrator.')
+      }
+      throw error
+    }
+
+    setUserRole(role)
     return result
   }
 
   async function login(email, password) {
-    return signInWithEmailAndPassword(auth, email, password)
+    const result = await signInWithEmailAndPassword(auth, email, password)
+    const docSnap = await getDoc(doc(db, 'users', result.user.uid))
+    if (docSnap.exists() && docSnap.data().status === 'suspended') {
+      await signOut(auth)
+      throw new Error('Your account has been suspended. Contact an administrator.')
+    }
+    return result
   }
 
   async function logout() {
@@ -40,13 +62,18 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      setCurrentUser(user)
       if (user) {
         const docSnap = await getDoc(doc(db, 'users', user.uid))
-        if (docSnap.exists()) {
-          setUserRole(docSnap.data().role)
+        if (docSnap.exists() && docSnap.data().status === 'suspended') {
+          await signOut(auth)
+          setCurrentUser(null)
+          setUserRole(null)
+        } else {
+          setCurrentUser(user)
+          setUserRole(docSnap.exists() ? docSnap.data().role : null)
         }
       } else {
+        setCurrentUser(null)
         setUserRole(null)
       }
       setLoading(false)

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { 
   LayoutDashboard, 
@@ -24,7 +24,10 @@ import {
 export default function DashboardLayout({ children, activePath }) {
   const { userRole, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  const currentPath = activePath || `${location.pathname}${location.search}`;
 
   const handleLogout = async () => {
     try {
@@ -65,8 +68,8 @@ export default function DashboardLayout({ children, activePath }) {
           { label: 'Overview', path: '/public-dashboard', icon: LayoutDashboard },
           { label: 'Outbreak map', path: '/surveillance', icon: Map },
           { label: 'Alerts', path: '/alerts', icon: Bell },
-          { label: 'Health tips', path: '/contact', icon: HeartPulse },
-          { label: 'Emergency contacts', path: '/contact', icon: Phone },
+          { label: 'Health tips', path: '/health-tips', icon: HeartPulse },
+          { label: 'Emergency contacts', path: '/emergency-contacts', icon: Phone },
         ];
     }
   };
@@ -74,18 +77,18 @@ export default function DashboardLayout({ children, activePath }) {
   const links = getLinks();
 
   const isLinkActive = (path) => {
-    if (activePath === path) return true;
+    if (currentPath === path || location.pathname === path) return true;
     
     // Check if matching path without query params for exact match fallback
     const pathNoQuery = path.split('?')[0];
-    const activePathNoQuery = activePath ? activePath.split('?')[0] : '';
+    const activePathNoQuery = currentPath ? currentPath.split('?')[0] : '';
     
     if (pathNoQuery === activePathNoQuery && pathNoQuery === '/admin') {
       const getTab = (url) => {
         const params = new URLSearchParams(url.includes('?') ? url.split('?')[1] : '');
         return params.get('tab') || 'users';
       };
-      return getTab(path) === getTab(activePath);
+      return getTab(path) === getTab(currentPath);
     }
     
     return false;

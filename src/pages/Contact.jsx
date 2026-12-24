@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock, AlertCircle } from 'lucide-react';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../firebase';
+import Navbar from '../components/Navbar';
 
 export default function Contact() {
   const [name, setName] = useState('');
@@ -10,45 +13,39 @@ export default function Contact() {
   
   const [loading, setLoading] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setSuccessMsg('');
-    
-    setTimeout(() => {
-      setLoading(false);
+    setErrorMsg('');
+
+    try {
+      await addDoc(collection(db, 'contacts'), {
+        name,
+        email,
+        subject,
+        message,
+        createdAt: serverTimestamp(),
+      });
       setSuccessMsg("Your message has been sent. We will respond within 24 hours.");
       setName('');
       setEmail('');
       setSubject('General enquiry');
       setMessage('');
-    }, 1500);
+    } catch (error) {
+      console.error('Error submitting contact form:', error);
+      setErrorMsg('Failed to send your message. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
       {/* ── NAVBAR ── */}
-      <nav className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-          <Link to="/" className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-green-600 inline-block"></span>
-            <span className="text-gray-900 font-bold text-lg tracking-tight">
-              HealthWatch <span className="text-green-600">Nigeria</span>
-            </span>
-          </Link>
-          <div className="hidden md:flex items-center gap-8">
-            <Link to="/" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Home</Link>
-            <Link to="/about" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">About</Link>
-            <Link to="/surveillance" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Surveillance</Link>
-            <Link to="/reports" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Reports</Link>
-            <Link to="/contact" className="text-sm font-medium text-green-600 transition-colors border-b-2 border-green-600 py-5">Contact</Link>
-          </div>
-          <Link to="/login" className="text-sm font-medium text-green-600 hover:text-green-700 transition-colors">
-            Sign In
-          </Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* ── MAIN CONTENT ── */}
       <main className="flex-1 flex flex-col">
@@ -74,6 +71,12 @@ export default function Contact() {
                 {successMsg && (
                   <div className="mb-6 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
                     {successMsg}
+                  </div>
+                )}
+
+                {errorMsg && (
+                  <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                    {errorMsg}
                   </div>
                 )}
 
@@ -223,13 +226,6 @@ export default function Contact() {
                       <span className="text-red-700 block mt-0.5">0800-970000-10</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs">🔴</span>
-                    <div>
-                      <span className="text-sm font-bold text-red-900">WHO Nigeria Office</span>
-                      <span className="text-red-700 block mt-0.5">+234 9 461 4920</span>
-                    </div>
-                  </div>
                 </div>
                 <div className="mt-6 pt-5 border-t border-red-200">
                   <p className="text-sm font-medium text-red-800">
@@ -298,8 +294,8 @@ export default function Contact() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
           <p>© 2026 HealthWatch Nigeria. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link to="#" className="hover:text-green-600 transition-colors">Privacy</Link>
-            <Link to="#" className="hover:text-green-600 transition-colors">Terms</Link>
+            <span>Privacy</span>
+            <span>Terms</span>
             <Link to="/contact" className="hover:text-green-600 transition-colors">Contact</Link>
           </div>
         </div>

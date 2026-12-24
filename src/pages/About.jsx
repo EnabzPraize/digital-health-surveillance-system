@@ -1,39 +1,12 @@
 import { Link } from "react-router-dom";
+import Navbar from "../components/Navbar";
 
 function About() {
   return (
     <div className="min-h-screen bg-white font-sans">
 
       {/* ── NAVBAR ── */}
-      <nav className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
-
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <span className="w-3 h-3 rounded-full bg-green-600 inline-block"></span>
-            <span className="text-gray-900 font-bold text-lg tracking-tight">
-              HealthWatch <span className="text-green-600">Nigeria</span>
-            </span>
-          </Link>
-
-          {/* Nav links */}
-          <div className="hidden md:flex items-center gap-8">
-            <Link to="/" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Home</Link>
-            <Link to="/about" className="text-sm font-medium text-green-600">About</Link>
-            <Link to="/surveillance" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Surveillance</Link>
-            <Link to="/reports" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Reports</Link>
-            <Link to="/contact" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Contact</Link>
-          </div>
-
-          {/* Login button */}
-          <Link
-            to="/login"
-            className="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors"
-          >
-            Login
-          </Link>
-        </div>
-      </nav>
+      <Navbar />
 
       {/* ── PAGE HEADER ── */}
       <section className="bg-green-50 py-16 px-4 sm:px-6 lg:px-8 text-center">
@@ -219,8 +192,8 @@ function About() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
           <p>© 2025 HealthWatch Nigeria. All rights reserved.</p>
           <div className="flex items-center gap-6">
-            <Link to="#" className="hover:text-green-600 transition-colors">Privacy</Link>
-            <Link to="#" className="hover:text-green-600 transition-colors">Terms</Link>
+            <span>Privacy</span>
+            <span>Terms</span>
             <Link to="/contact" className="hover:text-green-600 transition-colors">Contact</Link>
           </div>
         </div>

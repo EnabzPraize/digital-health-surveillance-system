@@ -35,7 +35,7 @@ function Login() {
       setPassword('');
       navigate("/dashboard");
     } catch (err) {
-      setError("Failed to sign in: " + err.message);
+      setError(err.message || "Failed to sign in");
     } finally {
       setLoading(false);
     }
