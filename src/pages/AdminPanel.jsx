@@ -31,6 +31,15 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 
+const ALERT_LOCATIONS = [
+  'Nationwide',
+  'Abia', 'Adamawa', 'Akwa Ibom', 'Anambra', 'Bauchi', 'Bayelsa', 'Benue',
+  'Borno', 'Cross River', 'Delta', 'Ebonyi', 'Edo', 'Ekiti', 'Enugu', 'Gombe',
+  'Imo', 'Jigawa', 'Kaduna', 'Kano', 'Katsina', 'Kebbi', 'Kogi', 'Kwara',
+  'Lagos', 'Nasarawa', 'Niger', 'Ogun', 'Ondo', 'Osun', 'Oyo', 'Plateau',
+  'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara', 'Abuja (FCT)'
+];
+
 export default function AdminPanel() {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
@@ -53,6 +62,7 @@ export default function AdminPanel() {
 
   // ── Action-button loading ──────────────────────────────────────────────────
   const [actionLoading, setActionLoading] = useState({}); // { [id]: true }
+  const [selectedCase, setSelectedCase] = useState(null);
 
   // ── Filter states — Users ──────────────────────────────────────────────────
   const [userSearch, setUserSearch] = useState('');
@@ -130,6 +140,8 @@ export default function AdminPanel() {
         const fetched = snap.docs.map((d) => ({
           id: d.id,
           patientId: d.data().patientId || d.id,
+          age: d.data().age ?? '—',
+          gender: d.data().gender || '—',
           disease: d.data().diseaseType || d.data().disease || 'Unknown',
           state: d.data().state || '—',
           date: d.data().dateReported || '',
@@ -743,24 +755,13 @@ export default function AdminPanel() {
                               <StatusBadge status={c.status} />
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-right">
-                              {actionLoading[c.id] ? (
-                                <Loader2 className="w-4 h-4 animate-spin text-gray-400 inline-block" />
-                              ) : (
-                                <button
-                                  onClick={() => {
-                                    const next =
-                                      c.status === 'pending'
-                                        ? 'verified'
-                                        : c.status === 'verified'
-                                        ? 'flagged'
-                                        : 'pending';
-                                    updateCaseStatus(c.id, next);
-                                  }}
-                                  className="text-gray-600 hover:text-gray-900 border border-gray-300 hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-colors text-sm cursor-pointer"
-                                >
-                                  View
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => setSelectedCase(c)}
+                                className="text-gray-600 hover:text-gray-900 border border-gray-300 hover:bg-gray-50 px-3 py-1.5 rounded-lg transition-colors text-sm cursor-pointer"
+                              >
+                                View
+                              </button>
                             </td>
                           </tr>
                         ))
@@ -1042,15 +1043,20 @@ export default function AdminPanel() {
                       <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-location">
                         Location
                       </label>
-                      <input
+                      <select
                         id="alert-location"
-                        type="text"
                         required
                         value={alertLocation}
                         onChange={(e) => setAlertLocation(e.target.value)}
-                        placeholder="e.g. Lagos State"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
-                      />
+                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm bg-white"
+                      >
+                        <option value="">Select location</option>
+                        {ALERT_LOCATIONS.map((loc) => (
+                          <option key={loc} value={loc}>
+                            {loc}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
@@ -1148,6 +1154,96 @@ export default function AdminPanel() {
 
         </div>
       </main>
+
+      {/* Read-only Case Details Modal */}
+      {selectedCase && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+          onClick={() => setSelectedCase(null)}
+        >
+          <div
+            className="bg-white rounded-xl shadow-xl border border-gray-200 max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-gray-900">Case details</h2>
+                <p className="text-sm text-gray-500">{selectedCase.patientId}</p>
+              </div>
+              <StatusBadge status={selectedCase.status} />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Patient ID</span>
+                <p className="text-gray-900 font-medium mt-0.5">{selectedCase.patientId}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Age</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.age}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Gender</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.gender}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">State</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.state}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">LGA</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.lga}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Disease</span>
+                <p className="text-gray-900 font-medium mt-0.5">{selectedCase.disease}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Diagnosis</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.diagnosis}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Severity</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.severity}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Facility</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.facilityName}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Date</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.date || '—'}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Reported by</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.reporterEmail}</p>
+              </div>
+              <div>
+                <span className="text-xs font-medium text-gray-500 uppercase">Status</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.status}</p>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-xs font-medium text-gray-500 uppercase">Symptoms</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.symptoms}</p>
+              </div>
+              <div className="sm:col-span-2">
+                <span className="text-xs font-medium text-gray-500 uppercase">Notes</span>
+                <p className="text-gray-900 mt-0.5">{selectedCase.notes || '—'}</p>
+              </div>
+            </div>
+
+            <div className="pt-4 border-t border-gray-100 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setSelectedCase(null)}
+                className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

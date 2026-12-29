@@ -81,10 +81,11 @@ const AdminDashboard = () => {
         const allCases = casesSnap.docs.map((d) => ({ id: d.id, ...d.data() }));
         const totalCases = allCases.length;
 
-        // Active outbreaks: pending OR flagged
-        const activeOutbreaks = allCases.filter(
-          (c) => c.status === 'pending' || c.status === 'flagged'
-        ).length;
+        // Active outbreaks: alerts with status == 'active'
+        const alertsSnap = await getDocs(
+          query(collection(db, 'alerts'), where('status', '==', 'active'))
+        );
+        const activeOutbreaks = alertsSnap.size;
 
         // Pending verifications: pending only
         const pendingVerifications = allCases.filter(
@@ -101,29 +102,39 @@ const AdminDashboard = () => {
         const now = new Date();
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
         const weekly = Array.from({ length: 7 }, (_, i) => {
-          const d = new Date(now);
-          d.setDate(now.getDate() - (6 - i));
+          const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (6 - i));
           return {
             label: days[d.getDay()],
-            date: d.toISOString().split('T')[0],
+            year: d.getFullYear(),
+            month: d.getMonth(),
+            dayNum: d.getDate(),
+            key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
             count: 0,
           };
         });
 
         allCases.forEach((c) => {
-          const date =
-            c.dateReported ||
-            (c.createdAt?.toDate
-              ? c.createdAt.toDate().toISOString().split('T')[0]
-              : null);
-          if (date) {
-            const idx = weekly.findIndex((w) => w.date === date);
-            if (idx !== -1) weekly[idx].count++;
+          if (typeof c.dateReported !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.dateReported)) {
+            return;
           }
+          const [y, m, d] = c.dateReported.split('-').map(Number);
+          const parsed = new Date(y, m - 1, d);
+          const idx = weekly.findIndex(
+            (w) =>
+              w.year === parsed.getFullYear() &&
+              w.month === parsed.getMonth() &&
+              w.dayNum === parsed.getDate()
+          );
+          if (idx !== -1) weekly[idx].count++;
         });
 
         const maxCount = Math.max(...weekly.map((w) => w.count), 1);
-        setWeeklyData(weekly.map((w) => ({ ...w, pct: Math.round((w.count / maxCount) * 100) })));
+        setWeeklyData(
+          weekly.map((w) => ({
+            ...w,
+            pct: w.count === 0 ? 0 : Math.max(Math.round((w.count / maxCount) * 100), 8),
+          }))
+        );
 
         // ── Recent users (up to 4) ────────────────────────────────────────────
         const usersArr = usersSnap.docs
@@ -374,17 +385,18 @@ const AdminDashboard = () => {
                   <div className="flex items-center justify-center h-64">
                     <Loader2 className="w-8 h-8 animate-spin text-green-600" />
                   </div>
+                ) : weeklyData.every((d) => d.count === 0) ? (
+                  <div className="flex items-center justify-center h-64">
+                    <p className="text-sm text-gray-500">No cases this week</p>
+                  </div>
                 ) : (
-                  <div className="h-64 flex items-end justify-between gap-2">
+                  <div className="h-64 flex items-end justify-between gap-2 pt-6">
                     {weeklyData.map((day) => (
-                      <div key={day.date} className="flex flex-col items-center gap-2 w-full group relative">
-                        {/* Tooltip */}
-                        <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 bg-gray-900 text-white text-xs rounded px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none z-10">
-                          {day.count} case{day.count !== 1 ? 's' : ''}
-                        </div>
+                      <div key={day.key} className="flex flex-col items-center justify-end gap-2 w-full h-full">
+                        <span className="text-xs font-semibold text-gray-700">{day.count}</span>
                         <div
                           className="w-full bg-green-600 rounded-t-sm transition-all duration-500"
-                          style={{ height: `${Math.max(day.pct, 4)}%` }}
+                          style={{ height: `${day.pct}%` }}
                         ></div>
                         <span className="text-xs text-gray-500">{day.label}</span>
                       </div>

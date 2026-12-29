@@ -41,6 +41,25 @@ function Login() {
     }
   };
 
+  const handleDemoLogin = async (demoEmail) => {
+    const demoPassword = import.meta.env.VITE_DEMO_PASSWORD;
+    if (!demoPassword) {
+      setError("Demo password is not configured.");
+      return;
+    }
+
+    try {
+      setError("");
+      setLoading(true);
+      await login(demoEmail, demoPassword);
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.message || "Failed to sign in");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 font-sans flex flex-col">
       {/* ── NAVBAR ── */}
@@ -124,6 +143,38 @@ function Login() {
               {loading ? "Signing In..." : "Sign In"}
             </button>
           </form>
+
+          <div className="mt-6 pt-6 border-t border-gray-100">
+            <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider text-center mb-3">
+              Try a demo
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin("demo-admin@healthwatch.app")}
+                className="px-3 py-2 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-green-50 hover:text-green-700 border border-gray-200 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Admin
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin("demo-worker@healthwatch.app")}
+                className="px-3 py-2 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-green-50 hover:text-green-700 border border-gray-200 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Health worker
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => handleDemoLogin("demo-public@healthwatch.app")}
+                className="px-3 py-2 text-xs font-medium text-gray-700 bg-gray-50 hover:bg-green-50 hover:text-green-700 border border-gray-200 rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              >
+                Public
+              </button>
+            </div>
+          </div>
 
           <div className="mt-6 text-center text-sm text-gray-500">
             Don't have an account?{' '}
