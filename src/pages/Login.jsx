@@ -112,7 +112,6 @@ function Login() {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="block text-sm font-medium text-gray-700" htmlFor="password">Password</label>
-                <Link to="#" className="text-xs font-medium text-green-600 hover:text-green-500">Forgot password?</Link>
               </div>
               <div className="relative">
                 <input 
@@ -188,10 +187,10 @@ function Login() {
       {/* ── FOOTER ── */}
       <footer className="bg-white border-t border-gray-200 py-6 px-4 sm:px-6 lg:px-8 mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
-          <p>© 2025 HealthWatch Nigeria. All rights reserved.</p>
+          <p>© 2026 HealthWatch Nigeria. Portfolio demo with simulated data only.</p>
           <div className="flex items-center gap-6">
-            <Link to="#" className="hover:text-green-600 transition-colors">Privacy</Link>
-            <Link to="#" className="hover:text-green-600 transition-colors">Terms</Link>
+            <Link to="/" className="hover:text-green-600 transition-colors">Home</Link>
+            <Link to="/about" className="hover:text-green-600 transition-colors">About</Link>
             <Link to="/contact" className="hover:text-green-600 transition-colors">Contact</Link>
           </div>
         </div>

@@ -15,7 +15,6 @@ import RoleRedirect from './components/RoleRedirect'
 import PublicDashboard from './pages/PublicDashboard'
 import HealthWorkerDashboard from './pages/HealthWorkerDashboard'
 import AdminDashboard from './pages/AdminDashboard'
-import UploadLabResults from './pages/UploadLabResults'
 import MyProfile from './pages/MyProfile'
 import MyCases from './pages/MyCases'
 import HealthTips from './pages/HealthTips'
@@ -90,7 +89,6 @@ function App() {
        } />
        <Route path="/health-worker-dashboard" element={<ProtectedRoute><HealthWorkerDashboard /></ProtectedRoute>} />
        <Route path="/admin-dashboard" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-       <Route path="/upload" element={<ProtectedRoute><UploadLabResults /></ProtectedRoute>} />
        <Route path="/profile" element={<ProtectedRoute><MyProfile /></ProtectedRoute>} />
        <Route path="/my-cases" element={<ProtectedRoute><MyCases /></ProtectedRoute>} />
        <Route path="/health-tips" element={<ProtectedRoute><HealthTips /></ProtectedRoute>} />

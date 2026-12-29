@@ -1,15 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Map, Bell, Heart, Phone, LogOut } from 'lucide-react';
-import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { Map, Phone } from 'lucide-react';
+import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
 import DashboardLayout from '../layouts/DashboardLayout';
 
 export default function PublicDashboard() {
-  const { currentUser, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { currentUser } = useAuth();
 
   const [statsLoading, setStatsLoading] = useState(true);
   const [activeOutbreaks, setActiveOutbreaks] = useState(0);
@@ -45,23 +42,6 @@ export default function PublicDashboard() {
 
     fetchStats();
   }, []);
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out', error);
-    }
-  };
-
-  const navLinks = [
-    { label: 'Overview', icon: LayoutDashboard, path: '/public-dashboard' },
-    { label: 'Outbreak map', icon: Map, path: '/surveillance' },
-    { label: 'Alerts', icon: Bell, path: '/alerts' },
-    { label: 'Health tips', icon: Heart, path: '/health-tips' },
-    { label: 'Emergency contacts', icon: Phone, path: '/emergency-contacts' },
-  ];
 
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -220,8 +200,11 @@ export default function PublicDashboard() {
               <h2 className="text-lg font-bold text-gray-900 mb-4">Emergency contacts</h2>
               <div className="space-y-3">
                 {[
-                  { name: "NCDC hotline", number: "0800-970000-10" },
-                  { name: "Emergency services", number: "112" }
+                  { name: "NCDC Toll-free hotline", number: "6232" },
+                  { name: "NCDC Whatsapp", number: "+234 708 711 0839" },
+                  { name: "Emergency services", number: "112" },
+                  // { name: "NCDC Social Media", number: "+@NCDCgov (X/Twitter, Facebook, Instagram)" },
+
                 ].map((contact, idx) => (
                   <div key={idx} className="flex items-center p-3 bg-gray-50 rounded-lg border border-gray-100">
                     <div className="w-9 h-9 rounded-full bg-green-100 flex items-center justify-center mr-3.5 flex-shrink-0 border border-green-200">

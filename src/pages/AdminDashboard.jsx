@@ -1,20 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import {
-  LayoutDashboard,
-  Users,
-  Database,
-  BarChart2,
-  Bell,
-  FileText,
-  Map,
-  Settings,
-  LogOut,
-  Loader2,
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   collection,
+  doc,
+  getDoc,
   getDocs,
   query,
   where,
@@ -22,11 +13,10 @@ import {
   limit,
 } from 'firebase/firestore';
 import { db } from '../firebase';
+import DashboardLayout from '../layouts/DashboardLayout';
 
 const AdminDashboard = () => {
-  const { currentUser, logout } = useAuth();
-  const navigate = useNavigate();
-  const location = useLocation();
+  const { currentUser } = useAuth();
 
   // ── Stats state ────────────────────────────────────────────────────────────
   const [stats, setStats] = useState({
@@ -47,28 +37,22 @@ const AdminDashboard = () => {
 
   // ── Weekly bar chart data ──────────────────────────────────────────────────
   const [weeklyData, setWeeklyData] = useState([]);
+  const [adminName, setAdminName] = useState('');
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out', error);
-    }
-  };
-
-  // Nav entries: tab-based entries navigate to /admin?tab=X
-  // External entries navigate directly to their path
-  const navLinks = [
-    { id: 'dashboard',   path: '/admin-dashboard',       label: 'Dashboard',        icon: LayoutDashboard, external: true  },
-    { id: 'users',       path: '/admin?tab=users',        label: 'Manage users',     icon: Users,           external: false },
-    { id: 'cases',       path: '/admin?tab=cases',        label: 'All cases',        icon: Database,        external: false },
-    { id: 'analytics',   path: '/admin?tab=analytics',    label: 'Analytics',        icon: BarChart2,       external: false },
-    { id: 'alerts',      path: '/alerts',                 label: 'Alerts',           icon: Bell,            external: true  },
-    { id: 'reports',     path: '/reports',                label: 'Reports',          icon: FileText,        external: true  },
-    { id: 'map',         path: '/surveillance',           label: 'Surveillance map', icon: Map,             external: true  },
-    { id: 'settings',    path: '/admin?tab=settings',     label: 'Settings',         icon: Settings,        external: false },
-  ];
+  useEffect(() => {
+    const fetchProfile = async () => {
+      if (!currentUser?.uid) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', currentUser.uid));
+        if (snap.exists() && snap.data().name) {
+          setAdminName(snap.data().name);
+        }
+      } catch (err) {
+        console.error('Error fetching admin profile:', err);
+      }
+    };
+    fetchProfile();
+  }, [currentUser?.uid]);
 
   // ── Fetch all stats ────────────────────────────────────────────────────────
   useEffect(() => {
@@ -184,9 +168,15 @@ const AdminDashboard = () => {
   }, []);
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  const getInitials = (email) => {
-    if (!email) return 'SA';
-    return email.substring(0, 2).toUpperCase();
+  const displayName = adminName || currentUser?.email || 'Admin';
+
+  const getInitials = (nameOrEmail) => {
+    if (!nameOrEmail) return 'A';
+    const parts = nameOrEmail.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return nameOrEmail.substring(0, 2).toUpperCase();
   };
 
   const formatRole = (role) => {
@@ -204,57 +194,8 @@ const AdminDashboard = () => {
 
   // ══════════════════════════════════════════════════════════════════════════
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
-      {/* ── SIDEBAR ─────────────────────────────────────────────────────── */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col hidden md:flex shrink-0">
-        <div className="p-6 flex flex-col gap-2 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-            <span className="font-bold text-xl text-gray-800">HealthWatch</span>
-          </div>
-          <div>
-            <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800">
-              Admin
-            </span>
-          </div>
-        </div>
-
-        <nav className="flex-1 py-4 px-3 flex flex-col gap-1 overflow-y-auto">
-          {navLinks.map((link) => {
-            const Icon = link.icon;
-            // Only highlight "Dashboard" when we're actually on /admin-dashboard
-            const isActive = link.external && location.pathname === link.path;
-            return (
-              <button
-                key={link.id}
-                onClick={() => navigate(link.path)}
-                className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${
-                  isActive
-                    ? 'bg-green-50 text-green-700 border-l-4 border-green-600'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900 border-l-4 border-transparent'
-                }`}
-              >
-                <Icon size={20} className={isActive ? 'text-green-600' : 'text-gray-400'} />
-                <span className="font-medium text-sm">{link.label}</span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full text-left text-gray-600 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors cursor-pointer"
-          >
-            <LogOut size={20} />
-            <span className="font-medium text-sm">Logout</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* ── MAIN CONTENT ────────────────────────────────────────────────── */}
-      <main className="flex-1 overflow-y-auto">
-        <div className="p-8 max-w-7xl mx-auto space-y-8">
+    <DashboardLayout activePath="/admin-dashboard">
+      <div className="p-8 max-w-7xl mx-auto space-y-8">
 
           {/* ── TOP BAR ─────────────────────────────────────────────────── */}
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -268,10 +209,10 @@ const AdminDashboard = () => {
             </div>
             <div className="flex items-center gap-4">
               <span className="text-sm font-medium text-gray-700">
-                {currentUser?.email || 'Super Admin'}
+                {displayName}
               </span>
               <div className="w-10 h-10 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center border border-amber-200">
-                {getInitials(currentUser?.email)}
+                {getInitials(displayName)}
               </div>
             </div>
           </header>
@@ -456,9 +397,8 @@ const AdminDashboard = () => {
             </div>
           </div>
 
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 

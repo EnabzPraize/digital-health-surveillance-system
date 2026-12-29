@@ -17,8 +17,8 @@ function Home() {
 
           {/* Badge */}
           <span className="inline-flex items-center gap-2 bg-green-100 text-green-700 text-xs font-semibold px-3 py-1 rounded-full mb-6">
-            <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse inline-block"></span>
-            Real-time health monitoring
+            <span className="w-2 h-2 rounded-full bg-green-500 inline-block"></span>
+            Portfolio demo • Simulated surveillance data
           </span>
 
           {/* Headline */}
@@ -29,7 +29,7 @@ function Home() {
 
           {/* Subtext */}
           <p className="text-gray-600 text-lg sm:text-xl max-w-2xl mx-auto mb-8">
-            Monitor disease outbreaks, track patient trends, and receive instant alerts — all from one platform.
+            A demonstration platform for logging disease cases, reviewing outbreak alerts, and visualizing simulated regional trends.
           </p>
 
           {/* CTA Buttons */}
@@ -61,37 +61,23 @@ function Home() {
         </div>
       </section>
 
-      {/* ── STATS BAR ── */}
+      {/* ── HIGHLIGHTS BAR ── */}
       <section className="bg-white border-y border-gray-100 py-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
 
           <div className="p-4">
-            <p className="text-3xl font-extrabold text-green-600">12,480</p>
-            <p className="text-sm text-gray-500 mt-1">Cases Reported</p>
+            <p className="text-xl font-bold text-green-600">Role-based access</p>
+            <p className="text-sm text-gray-500 mt-1">Separate dashboards for Admins, Health Workers, and Public users</p>
           </div>
           <div className="p-4">
-            <p className="text-3xl font-extrabold text-green-600">36</p>
-            <p className="text-sm text-gray-500 mt-1">States Monitored</p>
+            <p className="text-xl font-bold text-green-600">Verified case workflow</p>
+            <p className="text-sm text-gray-500 mt-1">Health workers submit reports and admins review, verify, or flag entries</p>
           </div>
           <div className="p-4">
-            <p className="text-3xl font-extrabold text-green-600">4</p>
-            <p className="text-sm text-gray-500 mt-1">Active Outbreaks</p>
-          </div>
-          <div className="p-4">
-            <p className="text-3xl font-extrabold text-green-600">98%</p>
-            <p className="text-sm text-gray-500 mt-1">Data Accuracy</p>
+            <p className="text-xl font-bold text-green-600">Interactive outbreak map</p>
+            <p className="text-sm text-gray-500 mt-1">State-by-state SVG visualization driven by active alert records</p>
           </div>
 
-        </div>
-      </section>
-
-      {/* ── ALERT BANNER ── */}
-      <section className="bg-red-50 border border-red-200 mx-4 sm:mx-6 lg:mx-8 my-6 rounded-lg px-5 py-4 max-w-7xl xl:mx-auto">
-        <div className="flex items-start gap-3">
-          <span className="mt-1 w-2.5 h-2.5 rounded-full bg-red-500 flex-shrink-0 animate-pulse"></span>
-          <p className="text-red-800 text-sm font-medium">
-            <span className="font-bold">Active alert:</span> Cholera spike detected in Taraba State — 48 new cases in the last 24 hours.
-          </p>
         </div>
       </section>
 
@@ -111,7 +97,7 @@ function Home() {
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-gray-900 mb-1">Data Collection</h3>
-              <p className="text-sm text-gray-500">Structured digital forms for health workers to report cases quickly and accurately.</p>
+              <p className="text-sm text-gray-500">Structured digital forms for health workers to log simulated case entries.</p>
             </div>
 
             {/* Trend Analytics */}
@@ -122,18 +108,18 @@ function Home() {
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-gray-900 mb-1">Trend Analytics</h3>
-              <p className="text-sm text-gray-500">Visualise disease patterns and patient trends over time with interactive charts.</p>
+              <p className="text-sm text-gray-500">Visualise disease patterns and weekly case counts from Firestore data.</p>
             </div>
 
-            {/* Instant Alerts */}
+            {/* Outbreak Alerts */}
             <div className="border border-gray-100 rounded-xl p-6 hover:shadow-md transition-shadow">
               <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center mb-4">
                 <svg className="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
                 </svg>
               </div>
-              <h3 className="text-base font-semibold text-gray-900 mb-1">Instant Alerts</h3>
-              <p className="text-sm text-gray-500">Real-time notifications sent to health authorities when outbreak thresholds are exceeded.</p>
+              <h3 className="text-base font-semibold text-gray-900 mb-1">Outbreak Alerts</h3>
+              <p className="text-sm text-gray-500">Admins can publish and resolve regional alerts visible across user dashboards.</p>
             </div>
 
             {/* Geographic Tracking */}
@@ -145,7 +131,7 @@ function Home() {
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-gray-900 mb-1">Geographic Tracking</h3>
-              <p className="text-sm text-gray-500">Map-based visualisations showing outbreak locations across all 36 Nigerian states.</p>
+              <p className="text-sm text-gray-500">Interactive map showing active alert levels across Nigerian states.</p>
             </div>
 
             {/* Reports */}
@@ -156,7 +142,7 @@ function Home() {
                 </svg>
               </div>
               <h3 className="text-base font-semibold text-gray-900 mb-1">Reports</h3>
-              <p className="text-sm text-gray-500">Generate and export detailed surveillance reports for health planning and decision-making.</p>
+              <p className="text-sm text-gray-500">Filter reported cases by date range and disease and print or save as PDF.</p>
             </div>
 
             {/* Role-based Access */}
@@ -186,7 +172,7 @@ function Home() {
               <svg className="w-16 h-16 text-green-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
               </svg>
-              <p className="text-gray-400 text-sm font-medium">Interactive map — renders in full system</p>
+              <p className="text-gray-400 text-sm font-medium">Interactive map — available after sign in</p>
             </div>
 
             {/* Legend */}
@@ -213,11 +199,11 @@ function Home() {
       <footer className="bg-white border-t border-gray-200 py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-500">
 
-          <p>© 2025 HealthWatch Nigeria. All rights reserved.</p>
+          <p>© 2026 HealthWatch Nigeria. Portfolio demo with simulated data only.</p>
 
           <div className="flex items-center gap-6">
-            <span>Privacy</span>
-            <span>Terms</span>
+            <Link to="/" className="hover:text-green-600 transition-colors">Home</Link>
+            <Link to="/about" className="hover:text-green-600 transition-colors">About</Link>
             <Link to="/contact" className="hover:text-green-600 transition-colors">Contact</Link>
           </div>
 

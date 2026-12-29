@@ -12,7 +12,6 @@ import {
   Settings, 
   Plus, 
   List, 
-  Upload, 
   User, 
   LogOut,
   Phone,
@@ -59,7 +58,6 @@ export default function DashboardLayout({ children, activePath }) {
           { label: 'Alerts', path: '/alerts', icon: Bell },
           { label: 'Reports', path: '/reports', icon: FileText },
           { label: 'Surveillance map', path: '/surveillance', icon: Map },
-          { label: 'Upload lab results', path: '/upload', icon: Upload },
           { label: 'My profile', path: '/profile', icon: User },
         ];
       case 'public':

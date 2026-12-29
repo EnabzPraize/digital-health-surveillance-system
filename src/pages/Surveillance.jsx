@@ -92,12 +92,6 @@ const Surveillance = () => {
         const parsed = JSON.parse(mod.default);
         if (!isMounted) return;
 
-        // console.log(
-        //   parsed.features.length,
-        //   parsed.features[0].geometry.type,
-        //   parsed.features[0].geometry.coordinates[0][0][0]
-        // );
-
         if (Array.isArray(parsed?.features)) {
           parsed.features.forEach((feature) => {
             const shapeName = feature?.properties?.shapeName;
@@ -222,15 +216,6 @@ const Surveillance = () => {
   const statesWithOutbreaksCount = affectedStates.length;
   const totalActiveCases = alerts.reduce((sum, a) => sum + (Number(a.cases) || 0), 0);
   const distinctDiseasesCount = diseaseBreakdown.length;
-
-  console.log('active alerts', alerts.map(a => [a.location, a.severity, a.status]));
-  console.log(
-    'risk by state',
-    ALL_STATES.reduce((acc, s) => {
-      acc[s] = getStateData(s).risk;
-      return acc;
-    }, {})
-  );
 
   const mapPaths = useMemo(() => {
     if (!geoData?.features) return [];

@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LayoutDashboard, 
-  Plus, 
-  List, 
-  Bell, 
-  Upload, 
-  User, 
-  LogOut 
-} from 'lucide-react';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import DashboardLayout from '../layouts/DashboardLayout';
@@ -23,8 +13,7 @@ const NIGERIAN_STATES = [
 ];
 
 const DataEntry = () => {
-  const { currentUser, logout } = useAuth();
-  const navigate = useNavigate();
+  const { currentUser } = useAuth();
   
   const [formData, setFormData] = useState({
     patientId: '',
@@ -46,49 +35,10 @@ const DataEntry = () => {
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out', error);
-    }
-  };
-
-  const navLinks = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'report', label: 'Report a case', icon: Plus },
-    { id: 'my-cases', label: 'My reported cases', icon: List },
-    { id: 'alerts', label: 'Alerts', icon: Bell },
-    { id: 'upload', label: 'Upload lab results', icon: Upload },
-    { id: 'profile', label: 'My profile', icon: User },
-  ];
-
-  const handleNavClick = (linkId) => {
-    if (linkId === 'overview') {
-      navigate('/health-worker-dashboard');
-    } else if (linkId === 'report') {
-      navigate('/data-entry');
-    } else if (linkId === 'my-cases') {
-      navigate('/my-cases');
-    } else if (linkId === 'alerts') {
-      navigate('/alerts');
-    } else {
-      navigate(`/${linkId}`);
-    }
-  };
-
   const getInitials = (email) => {
     if (!email) return 'HW';
     return email.substring(0, 2).toUpperCase();
   };
-
-  const today = new Date().toLocaleDateString('en-US', {
-    weekday: 'long',
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
 
   const handleChange = (e) => {
     const { name, value } = e.target;

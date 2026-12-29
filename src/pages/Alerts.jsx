@@ -10,6 +10,7 @@ const Alerts = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [resolvingId, setResolvingId] = useState(null);
+  const [selectedAlert, setSelectedAlert] = useState(null);
   const [filter, setFilter] = useState('All');
 
   useEffect(() => {
@@ -226,7 +227,8 @@ const Alerts = () => {
                         </button>
                       )}
                       <button 
-                        onClick={() => window.alert(`Details for ${alertItem.disease} alert in ${alertItem.location}`)}
+                        type="button"
+                        onClick={() => setSelectedAlert(alertItem)}
                         className="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 transition-colors cursor-pointer text-center"
                       >
                         View details
@@ -245,11 +247,89 @@ const Alerts = () => {
           {/* 5. FOOTER NOTE */}
           <footer className="pt-4 border-t border-gray-200">
             <p className="text-xs text-gray-400 text-center md:text-left">
-              Alerts are updated in real time based on reported case data. Contact NCDC on 0800-970000-10 for emergencies.
+              Alerts are updated from reported outbreak data. Contact NCDC on 0800-970000-10 for emergencies.
             </p>
           </footer>
 
         </div>
+
+        {/* Alert Details Modal */}
+        {selectedAlert && (
+          <div
+            className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
+            onClick={() => setSelectedAlert(null)}
+          >
+            <div
+              className="bg-white rounded-xl shadow-xl border border-gray-200 max-w-lg w-full p-6 space-y-5"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-gray-100 pb-4">
+                <div>
+                  <h2 className="text-lg font-bold text-gray-900">{selectedAlert.disease}</h2>
+                  <p className="text-sm text-gray-500">{selectedAlert.location}</p>
+                </div>
+                <span
+                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${
+                    (selectedAlert.status || '').toLowerCase() === 'active'
+                      ? 'bg-red-50 text-red-700 border-red-100'
+                      : 'bg-green-50 text-green-700 border-green-100'
+                  }`}
+                >
+                  {selectedAlert.status
+                    ? selectedAlert.status.charAt(0).toUpperCase() + selectedAlert.status.slice(1)
+                    : 'Active'}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Disease</span>
+                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.disease || '—'}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Location</span>
+                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.location || '—'}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Severity</span>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.severity || '—'}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Status</span>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.status || '—'}</p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Cases</span>
+                  <p className="text-gray-900 mt-0.5">
+                    {typeof selectedAlert.cases === 'number'
+                      ? `${selectedAlert.cases} cases`
+                      : selectedAlert.cases || '—'}
+                  </p>
+                </div>
+                <div>
+                  <span className="text-xs font-medium text-gray-500 uppercase">Date</span>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.date || '—'}</p>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-xs font-medium text-gray-500 uppercase">Description</span>
+                  <p className="text-gray-700 mt-0.5 leading-relaxed">
+                    {selectedAlert.description || '—'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-gray-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => setSelectedAlert(null)}
+                  className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-lg text-sm font-medium transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </DashboardLayout>
   );
 };

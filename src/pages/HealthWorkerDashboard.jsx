@@ -1,23 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from '../context/AuthContext';
-import { 
-  LayoutDashboard, 
-  Plus, 
-  List, 
-  Bell, 
-  Upload, 
-  User, 
-  LogOut 
-} from 'lucide-react';
+import { Plus } from 'lucide-react';
 import DashboardLayout from '../layouts/DashboardLayout';
 
 const HealthWorkerDashboard = () => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,24 +60,6 @@ const HealthWorkerDashboard = () => {
     flagged: 'bg-red-100 text-red-800',
   };
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out', error);
-    }
-  };
-
-  const navLinks = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard, path: '/health-worker-dashboard' },
-    { id: 'report', label: 'Report a case', icon: Plus, path: '/data-entry' },
-    { id: 'my-cases', label: 'My reported cases', icon: List, path: '/my-cases' },
-    { id: 'alerts', label: 'Alerts', icon: Bell, path: '/alerts' },
-    { id: 'upload', label: 'Upload lab results', icon: Upload, path: '/upload' },
-    { id: 'profile', label: 'My profile', icon: User, path: '/profile' },
-  ];
-
   // Format today's date
   const today = new Date().toLocaleDateString('en-US', {
     weekday: 'long',
@@ -112,7 +85,7 @@ const HealthWorkerDashboard = () => {
           <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-gray-900">Health worker dashboard</h1>
-              <p className="text-gray-500 mt-1">Lagos General Hospital • {today}</p>
+              <p className="text-gray-500 mt-1">{today}</p>
             </div>
             
             <div className="flex items-center gap-4">

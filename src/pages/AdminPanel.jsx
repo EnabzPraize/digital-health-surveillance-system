@@ -1,21 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate, useSearchParams, useLocation } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import {
-  LayoutDashboard,
-  Users,
-  Database,
-  BarChart2,
-  Bell,
-  FileText,
-  Map as MapIcon,
-  Settings,
-  LogOut,
   Search,
   Copy,
   RefreshCw,
   Loader2,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import DashboardLayout from '../layouts/DashboardLayout';
 import {
   collection,
   getDocs,
@@ -40,15 +32,15 @@ const ALERT_LOCATIONS = [
   'Rivers', 'Sokoto', 'Taraba', 'Yobe', 'Zamfara', 'Abuja (FCT)'
 ];
 
-export default function AdminPanel() {
-  const { currentUser, logout } = useAuth();
-  const navigate = useNavigate();
+const VALID_TABS = ['users', 'cases', 'verify', 'analytics', 'settings'];
 
-  // ── Tab state ──────────────────────────────────────────────────────────────
-  const [searchParams] = useSearchParams();
-  const location = useLocation();
-  const tabParam = searchParams.get('tab');
-  const [activeTab, setActiveTab] = useState(tabParam || 'users');
+export default function AdminPanel() {
+  const { currentUser } = useAuth();
+
+  // ── Tab state (URL is single source of truth) ──────────────────────────────
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawTab = searchParams.get('tab') || 'users';
+  const activeTab = VALID_TABS.includes(rawTab) ? rawTab : 'users';
 
   // ── Users state ────────────────────────────────────────────────────────────
   const [users, setUsers] = useState([]);
@@ -62,7 +54,9 @@ export default function AdminPanel() {
 
   // ── Action-button loading ──────────────────────────────────────────────────
   const [actionLoading, setActionLoading] = useState({}); // { [id]: true }
+  const [actionError, setActionError] = useState('');
   const [selectedCase, setSelectedCase] = useState(null);
+  const [adminName, setAdminName] = useState('');
 
   // ── Filter states — Users ──────────────────────────────────────────────────
   const [userSearch, setUserSearch] = useState('');
@@ -89,19 +83,31 @@ export default function AdminPanel() {
   const [alertError, setAlertError] = useState('');
 
   // ── Helpers ────────────────────────────────────────────────────────────────
-  const getInitials = (email) => {
-    if (!email) return 'A';
-    return email.substring(0, 2).toUpperCase();
+  const displayName = adminName || currentUser?.email || 'Admin';
+
+  const getInitials = (nameOrEmail) => {
+    if (!nameOrEmail) return 'A';
+    const parts = nameOrEmail.trim().split(/\s+/);
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return nameOrEmail.substring(0, 2).toUpperCase();
   };
 
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate('/login');
-    } catch (error) {
-      console.error('Failed to log out', error);
-    }
-  };
+  useEffect(() => {
+    const fetchAdminProfile = async () => {
+      if (!currentUser?.uid) return;
+      try {
+        const snap = await getDoc(doc(db, 'users', currentUser.uid));
+        if (snap.exists() && snap.data().name) {
+          setAdminName(snap.data().name);
+        }
+      } catch (err) {
+        console.error('Error fetching admin profile:', err);
+      }
+    };
+    fetchAdminProfile();
+  }, [currentUser?.uid]);
 
   // ── Fetch: users ───────────────────────────────────────────────────────────
   useEffect(() => {
@@ -145,7 +151,8 @@ export default function AdminPanel() {
           disease: d.data().diseaseType || d.data().disease || 'Unknown',
           state: d.data().state || '—',
           date: d.data().dateReported || '',
-          reporterName: d.data().reportedByEmail || d.data().reporterName || '—',
+          reportedBy: d.data().reportedBy || '',
+          reporterName: d.data().reportedByName || d.data().reporterName || '—',
           reporterEmail: d.data().reportedByEmail || d.data().reporterEmail || '—',
           status: d.data().status || 'pending',
           symptoms: d.data().symptoms || '—',
@@ -264,6 +271,7 @@ export default function AdminPanel() {
   const toggleUserStatus = async (userId, currentStatus) => {
     const newStatus = currentStatus === 'active' ? 'suspended' : 'active';
     setActionLoading((prev) => ({ ...prev, [userId]: true }));
+    setActionError('');
     try {
       await updateDoc(doc(db, 'users', userId), { status: newStatus });
       setUsers((prev) =>
@@ -271,7 +279,7 @@ export default function AdminPanel() {
       );
     } catch (err) {
       console.error('Error updating user status:', err);
-      alert('Failed to update user status. Please try again.');
+      setActionError('Failed to update user status. Please try again.');
     } finally {
       setActionLoading((prev) => ({ ...prev, [userId]: false }));
     }
@@ -281,12 +289,13 @@ export default function AdminPanel() {
     if (!window.confirm('Are you sure you want to delete this user? This cannot be undone.'))
       return;
     setActionLoading((prev) => ({ ...prev, [userId]: true }));
+    setActionError('');
     try {
       await deleteDoc(doc(db, 'users', userId));
       setUsers((prev) => prev.filter((u) => u.id !== userId));
     } catch (err) {
       console.error('Error deleting user:', err);
-      alert('Failed to delete user. Please try again.');
+      setActionError('Failed to delete user. Please try again.');
     } finally {
       setActionLoading((prev) => ({ ...prev, [userId]: false }));
     }
@@ -295,6 +304,7 @@ export default function AdminPanel() {
   // ── Actions: cases ─────────────────────────────────────────────────────────
   const updateCaseStatus = async (caseId, newStatus) => {
     setActionLoading((prev) => ({ ...prev, [caseId]: true }));
+    setActionError('');
     try {
       await updateDoc(doc(db, 'cases', caseId), { status: newStatus });
       setCases((prev) =>
@@ -302,7 +312,7 @@ export default function AdminPanel() {
       );
     } catch (err) {
       console.error('Error updating case status:', err);
-      alert('Failed to update case status. Please try again.');
+      setActionError('Failed to update case status. Please try again.');
     } finally {
       setActionLoading((prev) => ({ ...prev, [caseId]: false }));
     }
@@ -424,77 +434,10 @@ export default function AdminPanel() {
   const diseaseCounts = analyticsDiseaseCount();
   const maxDiseaseCount = diseaseCounts[0]?.[1] || 1;
 
-  // ── Sidebar item helper ────────────────────────────────────────────────────
-  const SidebarBtn = ({ tab, icon: Icon, label }) => (
-    <button
-      onClick={() => setActiveTab(tab)}
-      className={`w-full flex items-center space-x-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
-        activeTab === tab
-          ? 'bg-green-50 text-green-700'
-          : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-      }`}
-    >
-      <Icon className="w-5 h-5" />
-      <span>{label}</span>
-    </button>
-  );
-
-  const SidebarLink = ({ to, icon: Icon, label }) => {
-    const isActive = location.pathname === to;
-    return (
-      <button
-        onClick={() => navigate(to)}
-        className={`w-full flex items-center space-x-3 px-3 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
-          isActive
-            ? 'bg-green-50 text-green-700'
-            : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-        }`}
-      >
-        <Icon className="w-5 h-5" />
-        <span>{label}</span>
-      </button>
-    );
-  };
-
   // ══════════════════════════════════════════════════════════════════════════
   return (
-    <div className="flex h-screen bg-gray-50 font-sans">
-      {/* ── SIDEBAR ─────────────────────────────────────────────────────── */}
-      <aside className="w-64 bg-white border-r border-gray-200 flex flex-col h-full hidden md:flex">
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 bg-green-600 rounded-full"></div>
-            <span className="text-xl font-bold text-gray-900">HealthWatch</span>
-          </div>
-          <span className="inline-block mt-1 px-2 py-0.5 bg-amber-100 text-amber-800 text-xs font-semibold rounded-full">
-            Admin
-          </span>
-        </div>
-
-        <nav className="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
-          <SidebarLink to="/admin-dashboard" icon={LayoutDashboard} label="Dashboard" />
-          <SidebarBtn tab="users"     icon={Users}        label="Manage users" />
-          <SidebarBtn tab="cases"     icon={Database}     label="All cases" />
-          <SidebarBtn tab="analytics" icon={BarChart2}    label="Analytics" />
-          <SidebarLink to="/alerts"        icon={Bell}         label="Alerts" />
-          <SidebarLink to="/reports"       icon={FileText}     label="Reports" />
-          <SidebarLink to="/surveillance"  icon={MapIcon}      label="Surveillance map" />
-          <SidebarBtn tab="settings"  icon={Settings}     label="Settings" />
-        </nav>
-
-        <div className="p-4 border-t border-gray-200">
-          <button
-            onClick={handleLogout}
-            className="flex items-center w-full space-x-3 px-3 py-2.5 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-red-600 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-5 h-5" />
-            <span>Logout</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* ── MAIN CONTENT ────────────────────────────────────────────────── */}
-      <main className="flex-1 flex flex-col h-full overflow-hidden">
+    <DashboardLayout>
+      <div className="flex flex-col h-full">
         {/* ── TABS HEADER ─────────────────────────────────────────────── */}
         <div className="bg-white border-b border-gray-200 px-6 pt-4">
           <div className="flex space-x-6 overflow-x-auto">
@@ -507,7 +450,7 @@ export default function AdminPanel() {
             ].map(({ key, label }) => (
               <button
                 key={key}
-                onClick={() => setActiveTab(key)}
+                onClick={() => setSearchParams({ tab: key })}
                 className={`pb-4 px-1 text-sm font-medium transition-colors border-b-2 cursor-pointer whitespace-nowrap ${
                   activeTab === key
                     ? 'border-green-600 text-green-700'
@@ -520,7 +463,13 @@ export default function AdminPanel() {
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 md:p-8">
+        <div className="flex-1 p-6 md:p-8">
+
+          {actionError && (
+            <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+              {actionError}
+            </div>
+          )}
 
           {/* ══════════════════════════════════════════════════════════════
               TAB 1: MANAGE USERS
@@ -535,10 +484,10 @@ export default function AdminPanel() {
                 </div>
                 <div className="flex items-center space-x-3 bg-white px-4 py-2 rounded-full shadow-sm border border-gray-100">
                   <span className="text-sm font-medium text-gray-700">
-                    {currentUser?.email || 'admin@healthwatch.ng'}
+                    {displayName}
                   </span>
                   <div className="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center text-white font-bold text-sm">
-                    {getInitials(currentUser?.email || 'admin')}
+                    {getInitials(displayName)}
                   </div>
                 </div>
               </div>
@@ -750,7 +699,14 @@ export default function AdminPanel() {
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{c.disease}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{c.state}</td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{c.date}</td>
-                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{c.reporterEmail}</td>
+                            <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">
+                              {(() => {
+                                const u = users.find((usr) => usr.id === c.reportedBy);
+                                if (u?.name && u.name !== 'Unknown') return u.name;
+                                if (c.reporterName && c.reporterName !== '—') return c.reporterName;
+                                return u?.email || c.reporterEmail || '—';
+                              })()}
+                            </td>
                             <td className="px-6 py-4 whitespace-nowrap">
                               <StatusBadge status={c.status} />
                             </td>
@@ -1126,9 +1082,7 @@ export default function AdminPanel() {
                 <ul className="space-y-3 text-sm">
                   {[
                     { label: 'System name', value: 'HealthWatch Nigeria' },
-                    { label: 'Version', value: '1.0.0' },
                     { label: 'Database', value: 'Firebase Firestore' },
-                    { label: 'Last updated', value: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' }) },
                   ].map(({ label, value }) => (
                     <li key={label} className="flex justify-between items-center border-b border-gray-50 pb-3 last:border-0 last:pb-0">
                       <span className="text-gray-500 font-medium">{label}</span>
@@ -1153,7 +1107,7 @@ export default function AdminPanel() {
           )}
 
         </div>
-      </main>
+      </div>
 
       {/* Read-only Case Details Modal */}
       {selectedCase && (
@@ -1244,6 +1198,6 @@ export default function AdminPanel() {
           </div>
         </div>
       )}
-    </div>
+    </DashboardLayout>
   );
 }
