@@ -914,7 +914,7 @@ export default function AdminPanel() {
               TAB 5: SETTINGS
           ══════════════════════════════════════════════════════════════ */}
           {activeTab === 'settings' && (
-            <div className="space-y-6 max-w-3xl">
+            <div className="space-y-6 min-w-3xl">
               <div>
                 <h1 className="text-2xl font-bold text-gray-900">System settings</h1>
                 <p className="text-gray-500 mt-1">Manage system configuration and invite codes</p>
@@ -925,7 +925,7 @@ export default function AdminPanel() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h2 className="text-lg font-bold text-gray-900">Health Worker Invite Code</h2>
-                    <p className="text-sm text-gray-500 mt-1 max-w-xl">
+                    <p className="text-sm text-gray-500 mt-1 min-w-xl">
                       Share this code with health workers so they can register. Regenerate it anytime to invalidate the old code.
                     </p>
                   </div>
@@ -959,122 +959,10 @@ export default function AdminPanel() {
                   )}
                 </div>
               </div>
+              
 
-              {/* Create alert card */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-                <h2 className="text-lg font-bold text-gray-900">Create alert</h2>
-                <p className="text-sm text-gray-500 mt-1 mb-4">
-                  Publish a new public health outbreak alert to the Alerts page.
-                </p>
 
-                {alertSuccess && (
-                  <div className="mb-4 bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-lg text-sm">
-                    {alertSuccess}
-                  </div>
-                )}
 
-                {alertError && (
-                  <div className="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
-                    {alertError}
-                  </div>
-                )}
-
-                <form onSubmit={handleCreateAlert} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-disease">
-                        Disease
-                      </label>
-                      <input
-                        id="alert-disease"
-                        type="text"
-                        required
-                        value={alertDisease}
-                        onChange={(e) => setAlertDisease(e.target.value)}
-                        placeholder="e.g. Cholera"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-location">
-                        Location
-                      </label>
-                      <select
-                        id="alert-location"
-                        required
-                        value={alertLocation}
-                        onChange={(e) => setAlertLocation(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm bg-white"
-                      >
-                        <option value="">Select location</option>
-                        {ALERT_LOCATIONS.map((loc) => (
-                          <option key={loc} value={loc}>
-                            {loc}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-severity">
-                        Severity
-                      </label>
-                      <select
-                        id="alert-severity"
-                        required
-                        value={alertSeverity}
-                        onChange={(e) => setAlertSeverity(e.target.value)}
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm bg-white"
-                      >
-                        <option value="High">High</option>
-                        <option value="Moderate">Moderate</option>
-                        <option value="Low">Low</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-cases">
-                        Number of cases
-                      </label>
-                      <input
-                        id="alert-cases"
-                        type="number"
-                        min="1"
-                        required
-                        value={alertCases}
-                        onChange={(e) => setAlertCases(e.target.value)}
-                        placeholder="e.g. 48"
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="alert-description">
-                      Description
-                    </label>
-                    <textarea
-                      id="alert-description"
-                      rows="3"
-                      required
-                      value={alertDescription}
-                      onChange={(e) => setAlertDescription(e.target.value)}
-                      placeholder="Describe the outbreak and recommended precautions..."
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 text-sm resize-y"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={alertLoading}
-                    className="bg-green-600 hover:bg-green-700 text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer flex items-center gap-2"
-                  >
-                    {alertLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                    <span>{alertLoading ? 'Creating alert…' : 'Create alert'}</span>
-                  </button>
-                </form>
-              </div>
 
               {/* System info card */}
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
@@ -1096,11 +984,12 @@ export default function AdminPanel() {
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-3">About</h2>
                 <p className="text-sm text-gray-600 leading-relaxed">
-                  HealthWatch Nigeria is a digital disease surveillance platform designed to monitor, track,
-                  and respond to public health threats across all 36 states of Nigeria. Built in partnership
-                  with the Nigeria Centre for Disease Control (NCDC) and the Federal Ministry of Health,
-                  the system enables real-time reporting by registered health workers and supports data-driven
-                  decision making at every level of the health system.
+                    HealthWatch Nigeria is a demonstration disease surveillance platform designed to help record, monitor and 
+                    analyse disease cases across Nigeria's 36 states and the FCT. Registered health workers can submit case reports, 
+                    while administrators can review them and view trends on a central dashboard. 
+                    It is a project by Praise Enaburekhan under RylaTech and is not affiliated with or endorsed by the 
+                    Nigeria Centre for Disease Control and Prevention, the Federal Ministry of Health or any government agency. 
+                    All data shown is sample data.
                 </p>
               </div>
             </div>
