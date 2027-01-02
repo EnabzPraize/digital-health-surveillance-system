@@ -198,7 +198,8 @@ const Alerts = () => {
             </div>
           </div>
 
-                {/* 3. CREATE ALERT CARD */}
+          {/* 3. CREATE ALERT CARD */}
+          {userRole === 'admin' && (
               <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                 <h2 className="text-lg font-bold text-gray-900">Create alert</h2>
                 <p className="text-sm text-gray-500 mt-1 mb-4">
@@ -313,6 +314,7 @@ const Alerts = () => {
                   </button>
                 </form>
               </div>
+          )}
 
           
 

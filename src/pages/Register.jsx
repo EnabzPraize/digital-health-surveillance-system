@@ -73,8 +73,8 @@ function Register() {
           <div className="hidden md:flex items-center gap-8">
             <Link to="/" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Home</Link>
             <Link to="/about" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">About</Link>
-            <Link to="/surveillance" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Surveillance</Link>
-            <Link to="/reports" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Reports</Link>
+            {/* <Link to="/surveillance" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Surveillance</Link> */}
+            {/* <Link to="/reports" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Reports</Link> */}
             <Link to="/contact" className="text-sm font-medium text-gray-700 hover:text-green-600 transition-colors">Contact</Link>
           </div>
           <Link to="/login" className="text-sm font-medium text-green-600 hover:text-green-700 transition-colors">
@@ -93,15 +93,17 @@ function Register() {
 
           {error && <div className="mb-4 bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative text-sm">{error}</div>}
 
-          <form className="space-y-5" onSubmit={handleSubmit}>
+          <form className="space-y-5" onSubmit={handleSubmit} autoComplete="off">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="name">Full Name</label>
               <input 
                 id="name" 
+                name="hw-fullname"
                 type="text" 
                 required 
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                autoComplete="off"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-colors" 
                 placeholder="John Doe"
               />
@@ -129,6 +131,7 @@ function Register() {
                   required 
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
+                  autoComplete="off"
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-colors" 
                   placeholder="Enter invite code provided by admin"
                 />
@@ -139,10 +142,13 @@ function Register() {
               <label className="block text-sm font-medium text-gray-700 mb-1" htmlFor="email">Email Address</label>
               <input 
                 id="email" 
+                name="hw-register-email"
                 type="email" 
                 required 
                 value={email}
+                
                 onChange={(e) => setEmail(e.target.value)}
+                autoComplete="off"
                 className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-colors" 
                 placeholder="you@example.com"
               />
@@ -157,6 +163,7 @@ function Register() {
                   required 
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="new-password"
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-colors pr-10" 
                   placeholder="••••••••"
                 />
@@ -179,6 +186,7 @@ function Register() {
                   required 
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  autoComplete="new-password"
                   className="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-green-500 focus:border-green-500 outline-none transition-colors pr-10" 
                   placeholder="••••••••"
                 />

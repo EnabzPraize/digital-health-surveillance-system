@@ -5,9 +5,9 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase';
 import Navbar from '../components/Navbar';
 
-const GITHUB_URL = 'https://github.com/your-username';
-const LINKEDIN_URL = 'https://linkedin.com/in/your-profile';
-const EMAIL = 'you@example.com';
+const GITHUB_URL = 'https://github.com/EnabzPraize';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/praise-enaburekhan-42a525301/';
+const EMAIL = 'enaburekhanpraise@gmail.com';
 
 export default function Contact() {
   const [name, setName] = useState('');
