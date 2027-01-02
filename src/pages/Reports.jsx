@@ -145,7 +145,7 @@ const Reports = () => {
     .map((row) => ({
       disease: row.disease,
       cases: row.cases,
-      states: Array.from(row.states).join(', ') || '—',
+      states: Array.from(row.states).join(', ') || '-',
       verified: row.verified,
     }))
     .sort((a, b) => b.cases - a.cases);
@@ -271,7 +271,7 @@ const Reports = () => {
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 space-y-6 print:border-0 print:shadow-none print:p-0">
               {/* Print-only header */}
               <div className="hidden print:block border-b border-gray-200 pb-4 mb-4">
-                <h1 className="text-2xl font-bold text-gray-900">HealthWatch Nigeria — Surveillance Report</h1>
+                <h1 className="text-2xl font-bold text-gray-900">HealthWatch Nigeria - Surveillance Report</h1>
                 <p className="text-sm text-gray-500 mt-1">Generated on {generatedDate}</p>
               </div>
 

@@ -306,7 +306,7 @@ const Surveillance = () => {
             <div className="lg:col-span-6 flex flex-col">
               <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 flex flex-col flex-1">
                 <div className="mb-4">
-                  <h2 className="text-lg font-bold text-gray-900">Nigeria — disease activity map</h2>
+                  <h2 className="text-lg font-bold text-gray-900">Nigeria - disease activity map</h2>
                   <p className="text-sm text-gray-500 mt-1">Hover or tap a state to view outbreak details</p>
                 </div>
 

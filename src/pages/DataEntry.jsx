@@ -190,11 +190,11 @@ const DataEntry = () => {
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6 sm:p-8">
               <form onSubmit={handleSubmit} className="space-y-8">
                 
-                {/* SECTION 1 — Patient information */}
+                {/* SECTION 1 - Patient information */}
                 <div className="space-y-6">
                   <div className="border-l-4 border-green-600 pl-3">
                     <h2 className="text-gray-700 font-semibold text-base uppercase tracking-wider">
-                      SECTION 1 — Patient information
+                      SECTION 1 - Patient information
                     </h2>
                   </div>
                   
@@ -277,11 +277,11 @@ const DataEntry = () => {
                   </div>
                 </div>
 
-                {/* SECTION 2 — Disease information */}
+                {/* SECTION 2 - Disease information */}
                 <div className="space-y-6">
                   <div className="border-l-4 border-green-600 pl-3">
                     <h2 className="text-gray-700 font-semibold text-base uppercase tracking-wider">
-                      SECTION 2 — Disease information
+                      SECTION 2 - Disease information
                     </h2>
                   </div>
 
@@ -385,11 +385,11 @@ const DataEntry = () => {
                   </div>
                 </div>
 
-                {/* SECTION 3 — Facility information */}
+                {/* SECTION 3 - Facility information */}
                 <div className="space-y-6">
                   <div className="border-l-4 border-green-600 pl-3">
                     <h2 className="text-gray-700 font-semibold text-base uppercase tracking-wider">
-                      SECTION 3 — Facility information
+                      SECTION 3 - Facility information
                     </h2>
                   </div>
 

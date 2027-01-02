@@ -85,7 +85,7 @@ export default function PublicDashboard() {
           <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start shadow-sm">
             <div className="w-3 h-3 rounded-full bg-red-600 mt-1.5 mr-3 flex-shrink-0 animate-pulse shadow-sm"></div>
             <p className="text-red-800 text-sm md:text-base font-medium">
-              <span className="font-bold">Active alert:</span> Cholera spike in Taraba State — 48 new cases in the last 24 hours.
+              <span className="font-bold">Active alert:</span> Cholera spike in Taraba State - 48 new cases in the last 24 hours.
             </p>
           </div>
 
@@ -161,7 +161,7 @@ export default function PublicDashboard() {
               <h2 className="text-lg font-bold text-gray-900 mb-4">Outbreak map</h2>
               <div className="flex-1 bg-gray-50 rounded-lg border border-gray-200 flex flex-col items-center justify-center p-6 min-h-[220px]">
                 <Map className="w-12 h-12 text-gray-400 mb-3" />
-                <span className="text-gray-500 font-medium mb-5 text-center">Nigeria — disease activity</span>
+                <span className="text-gray-500 font-medium mb-5 text-center">Nigeria - disease activity</span>
                 <div className="flex flex-wrap justify-center gap-3 text-xs font-medium text-gray-600 bg-white px-4 py-2.5 rounded-full shadow-sm border border-gray-100">
                   <div className="flex items-center"><div className="w-2.5 h-2.5 rounded-full bg-red-500 mr-2 shadow-sm"></div>High</div>
                   <div className="flex items-center"><div className="w-2.5 h-2.5 rounded-full bg-amber-500 mr-2 shadow-sm"></div>Moderate</div>

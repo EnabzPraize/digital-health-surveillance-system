@@ -189,13 +189,13 @@ const HealthWorkerDashboard = () => {
                         return (
                           <tr key={item.id} className="hover:bg-gray-50 transition-colors">
                             <td className="px-6 py-4 font-medium text-gray-900">
-                              {item.patientId || '—'}
+                              {item.patientId || '-'}
                             </td>
                             <td className="px-6 py-4 text-gray-600">
-                              {item.diseaseType || '—'}
+                              {item.diseaseType || '-'}
                             </td>
                             <td className="px-6 py-4 text-gray-600">
-                              {item.dateReported || '—'}
+                              {item.dateReported || '-'}
                             </td>
                             <td className="px-6 py-4">
                               <span
@@ -270,32 +270,32 @@ const HealthWorkerDashboard = () => {
               <div className="p-4 rounded-lg border border-red-100 bg-red-50/30 flex items-start gap-3">
                 <div className="mt-1.5 w-2.5 h-2.5 bg-red-500 rounded-full shrink-0 shadow-[0_0_8px_rgba(239,68,68,0.6)]"></div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Cholera — Lagos State</h3>
-                  <p className="text-gray-600 text-sm mt-1">High risk — 48 new cases this week</p>
+                  <h3 className="font-bold text-gray-900">Cholera - Lagos State</h3>
+                  <p className="text-gray-600 text-sm mt-1">High risk - 48 new cases this week</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-lg border border-amber-100 bg-amber-50/30 flex items-start gap-3">
                 <div className="mt-1.5 w-2.5 h-2.5 bg-amber-500 rounded-full shrink-0 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Malaria — Nationwide</h3>
-                  <p className="text-gray-600 text-sm mt-1">Moderate — seasonal spike detected</p>
+                  <h3 className="font-bold text-gray-900">Malaria - Nationwide</h3>
+                  <p className="text-gray-600 text-sm mt-1">Moderate - seasonal spike detected</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-lg border border-amber-100 bg-amber-50/30 flex items-start gap-3">
                 <div className="mt-1.5 w-2.5 h-2.5 bg-amber-500 rounded-full shrink-0 shadow-[0_0_8px_rgba(245,158,11,0.6)]"></div>
                 <div>
-                  <h3 className="font-bold text-gray-900">Typhoid — Lagos State</h3>
-                  <p className="text-gray-600 text-sm mt-1">Moderate — 12 new cases this week</p>
+                  <h3 className="font-bold text-gray-900">Typhoid - Lagos State</h3>
+                  <p className="text-gray-600 text-sm mt-1">Moderate - 12 new cases this week</p>
                 </div>
               </div>
 
               <div className="p-4 rounded-lg border border-green-100 bg-green-50/30 flex items-start gap-3">
                 <div className="mt-1.5 w-2.5 h-2.5 bg-green-500 rounded-full shrink-0 shadow-[0_0_8px_rgba(34,197,94,0.6)]"></div>
                 <div>
-                  <h3 className="font-bold text-gray-900">COVID-19 — Low risk</h3>
-                  <p className="text-gray-600 text-sm mt-1">Stable — continue monitoring</p>
+                  <h3 className="font-bold text-gray-900">COVID-19 - Low risk</h3>
+                  <p className="text-gray-600 text-sm mt-1">Stable - continue monitoring</p>
                 </div>
               </div>
 

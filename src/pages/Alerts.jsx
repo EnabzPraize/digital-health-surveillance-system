@@ -284,36 +284,36 @@ const Alerts = () => {
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Disease</span>
-                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.disease || '—'}</p>
+                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.disease || '-'}</p>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Location</span>
-                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.location || '—'}</p>
+                  <p className="text-gray-900 font-medium mt-0.5">{selectedAlert.location || '-'}</p>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Severity</span>
-                  <p className="text-gray-900 mt-0.5">{selectedAlert.severity || '—'}</p>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.severity || '-'}</p>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Status</span>
-                  <p className="text-gray-900 mt-0.5">{selectedAlert.status || '—'}</p>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.status || '-'}</p>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Cases</span>
                   <p className="text-gray-900 mt-0.5">
                     {typeof selectedAlert.cases === 'number'
                       ? `${selectedAlert.cases} cases`
-                      : selectedAlert.cases || '—'}
+                      : selectedAlert.cases || '-'}
                   </p>
                 </div>
                 <div>
                   <span className="text-xs font-medium text-gray-500 uppercase">Date</span>
-                  <p className="text-gray-900 mt-0.5">{selectedAlert.date || '—'}</p>
+                  <p className="text-gray-900 mt-0.5">{selectedAlert.date || '-'}</p>
                 </div>
                 <div className="col-span-2">
                   <span className="text-xs font-medium text-gray-500 uppercase">Description</span>
                   <p className="text-gray-700 mt-0.5 leading-relaxed">
-                    {selectedAlert.description || '—'}
+                    {selectedAlert.description || '-'}
                   </p>
                 </div>
               </div>

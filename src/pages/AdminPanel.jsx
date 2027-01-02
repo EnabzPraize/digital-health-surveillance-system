@@ -58,11 +58,11 @@ export default function AdminPanel() {
   const [selectedCase, setSelectedCase] = useState(null);
   const [adminName, setAdminName] = useState('');
 
-  // ── Filter states — Users ──────────────────────────────────────────────────
+  // ── Filter states - Users ──────────────────────────────────────────────────
   const [userSearch, setUserSearch] = useState('');
   const [userRoleFilter, setUserRoleFilter] = useState('All roles');
 
-  // ── Filter states — Cases ─────────────────────────────────────────────────
+  // ── Filter states - Cases ─────────────────────────────────────────────────
   const [caseSearch, setCaseSearch] = useState('');
   const [diseaseFilter, setDiseaseFilter] = useState('All diseases');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -146,20 +146,20 @@ export default function AdminPanel() {
         const fetched = snap.docs.map((d) => ({
           id: d.id,
           patientId: d.data().patientId || d.id,
-          age: d.data().age ?? '—',
-          gender: d.data().gender || '—',
+          age: d.data().age ?? '-',
+          gender: d.data().gender || '-',
           disease: d.data().diseaseType || d.data().disease || 'Unknown',
-          state: d.data().state || '—',
+          state: d.data().state || '-',
           date: d.data().dateReported || '',
           reportedBy: d.data().reportedBy || '',
-          reporterName: d.data().reportedByName || d.data().reporterName || '—',
-          reporterEmail: d.data().reportedByEmail || d.data().reporterEmail || '—',
+          reporterName: d.data().reportedByName || d.data().reporterName || '-',
+          reporterEmail: d.data().reportedByEmail || d.data().reporterEmail || '-',
           status: d.data().status || 'pending',
-          symptoms: d.data().symptoms || '—',
-          severity: d.data().severity || '—',
-          diagnosis: d.data().diagnosis || '—',
-          facilityName: d.data().facilityName || '—',
-          lga: d.data().lga || '—',
+          symptoms: d.data().symptoms || '-',
+          severity: d.data().severity || '-',
+          diagnosis: d.data().diagnosis || '-',
+          facilityName: d.data().facilityName || '-',
+          lga: d.data().lga || '-',
           notes: d.data().notes || '',
         }));
         setCases(fetched);
@@ -427,8 +427,8 @@ export default function AdminPanel() {
     return !isNaN(d) && d.getMonth() === thisMonth;
   }).length;
 
-  const topDisease = analyticsDiseaseCount()[0]?.[0] || '—';
-  const topState   = analyticsStateCount()[0]?.[0]  || '—';
+  const topDisease = analyticsDiseaseCount()[0]?.[0] || '-';
+  const topState   = analyticsStateCount()[0]?.[0]  || '-';
   const hwCount    = users.filter((u) => u.role === 'health_worker').length;
 
   const diseaseCounts = analyticsDiseaseCount();
@@ -703,8 +703,8 @@ export default function AdminPanel() {
                               {(() => {
                                 const u = users.find((usr) => usr.id === c.reportedBy);
                                 if (u?.name && u.name !== 'Unknown') return u.name;
-                                if (c.reporterName && c.reporterName !== '—') return c.reporterName;
-                                return u?.email || c.reporterEmail || '—';
+                                if (c.reporterName && c.reporterName !== '-') return c.reporterName;
+                                return u?.email || c.reporterEmail || '-';
                               })()}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap">
@@ -788,13 +788,13 @@ export default function AdminPanel() {
                                 <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">Symptoms</p>
                                 <p className="text-sm text-gray-700">{c.symptoms}</p>
                               </div>
-                              {c.facilityName && c.facilityName !== '—' && (
+                              {c.facilityName && c.facilityName !== '-' && (
                                 <div>
                                   <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">Facility</p>
-                                  <p className="text-sm text-gray-700">{c.facilityName}{c.lga !== '—' ? ` · ${c.lga}` : ''}</p>
+                                  <p className="text-sm text-gray-700">{c.facilityName}{c.lga !== '-' ? ` · ${c.lga}` : ''}</p>
                                 </div>
                               )}
-                              {c.severity && c.severity !== '—' && (
+                              {c.severity && c.severity !== '-' && (
                                 <div>
                                   <p className="text-xs text-gray-500 font-medium uppercase tracking-wider mb-1">Severity</p>
                                   <p className="text-sm text-gray-700">{c.severity}</p>
@@ -877,13 +877,13 @@ export default function AdminPanel() {
                   <div key={s.label} className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
                     <p className="text-sm text-gray-500 font-medium">{s.label}</p>
                     <p className={`mt-2 font-bold ${s.small ? 'text-xl' : 'text-3xl'} ${s.color}`}>
-                      {casesLoading || usersLoading ? '…' : (s.value ?? '—')}
+                      {casesLoading || usersLoading ? '…' : (s.value ?? '-')}
                     </p>
                   </div>
                 ))}
               </div>
 
-              {/* Bar chart — cases by disease */}
+              {/* Bar chart - cases by disease */}
               <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-6">
                 <h2 className="text-lg font-bold text-gray-900 mb-6">Cases by disease</h2>
                 {casesLoading ? (
@@ -1166,7 +1166,7 @@ export default function AdminPanel() {
               </div>
               <div>
                 <span className="text-xs font-medium text-gray-500 uppercase">Date</span>
-                <p className="text-gray-900 mt-0.5">{selectedCase.date || '—'}</p>
+                <p className="text-gray-900 mt-0.5">{selectedCase.date || '-'}</p>
               </div>
               <div>
                 <span className="text-xs font-medium text-gray-500 uppercase">Reported by</span>
@@ -1182,7 +1182,7 @@ export default function AdminPanel() {
               </div>
               <div className="sm:col-span-2">
                 <span className="text-xs font-medium text-gray-500 uppercase">Notes</span>
-                <p className="text-gray-900 mt-0.5">{selectedCase.notes || '—'}</p>
+                <p className="text-gray-900 mt-0.5">{selectedCase.notes || '-'}</p>
               </div>
             </div>
 

@@ -67,7 +67,7 @@ export default function Contact() {
           {/* 2. TWO COLUMN LAYOUT */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
             
-            {/* LEFT COLUMN — Contact form card */}
+            {/* LEFT COLUMN - Contact form card */}
             <div>
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Send us a message</h2>
@@ -159,10 +159,10 @@ export default function Contact() {
               </div>
             </div>
 
-            {/* RIGHT COLUMN — Developer & Emergency info */}
+            {/* RIGHT COLUMN - Developer & Emergency info */}
             <div className="space-y-8">
               
-              {/* Card 1 — About the developer */}
+              {/* Card 1 - About the developer */}
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="bg-green-100 p-2.5 rounded-lg shrink-0">
@@ -204,7 +204,7 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Card 2 — Emergency contacts */}
+              {/* Card 2 - Emergency contacts */}
               <div className="bg-red-50 rounded-2xl shadow-sm border border-red-200 p-8">
                 <div className="flex items-center gap-3 mb-6">
                   <AlertCircle className="w-6 h-6 text-red-600" />

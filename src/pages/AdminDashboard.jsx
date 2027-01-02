@@ -152,8 +152,8 @@ const AdminDashboard = () => {
           id: d.id,
           patientId: d.data().patientId || d.id,
           disease: d.data().diseaseType || d.data().disease || 'Unknown',
-          state: d.data().state || '—',
-          date: d.data().dateReported || '—',
+          state: d.data().state || '-',
+          date: d.data().dateReported || '-',
           status: d.data().status || 'pending',
         }));
         setPendingCases(fetched);
@@ -204,7 +204,7 @@ const AdminDashboard = () => {
               <p className="text-gray-500 mt-1">
                 {new Date().toLocaleDateString('en-US', {
                   weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-                })} — all 36 states
+                })} - all 36 states and FCT
               </p>
             </div>
             <div className="flex items-center gap-4">
@@ -316,7 +316,7 @@ const AdminDashboard = () => {
               </div>
             </div>
 
-            {/* Cases this week — dynamic bar chart */}
+            {/* Cases this week - dynamic bar chart */}
             <div className="bg-white rounded-xl border border-gray-100 shadow-sm flex flex-col">
               <div className="p-6 border-b border-gray-100">
                 <h2 className="text-lg font-bold text-gray-900">Cases this week</h2>
@@ -376,7 +376,7 @@ const AdminDashboard = () => {
                   >
                     <div>
                       <h3 className="font-bold text-gray-900">
-                        {c.patientId} — {c.disease}
+                        {c.patientId} - {c.disease}
                       </h3>
                       <p className="text-gray-500 text-sm mt-1">
                         {c.state} • {c.date}
